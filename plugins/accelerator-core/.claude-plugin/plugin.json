@@ -1,10 +1,10 @@
 {
   "name": "accelerator-core",
-  "version": "0.5.0",
-  "description": "Core Agent Accelerator skills: speak-aloud (read Claude's output via TTS, incl. Docker→host bridge), remote-ssh-ops (safe remote work over SSH) and secrets-cli (look up credentials in the local sops+age store before asking).",
+  "version": "0.6.0",
+  "description": "Core Agent Accelerator skills: speak-aloud (read Claude's output via TTS, incl. Docker→host bridge), remote-ssh-ops (safe remote work over SSH), secrets-cli (look up credentials in the local sops+age store before asking) and git-worktree (a worktree per task instead of a branch switch, with clean-up).",
   "author": { "name": "Fei Su" },
   "homepage": "https://github.com/acefei/agent-accelerator",
   "repository": "https://github.com/acefei/agent-accelerator",
   "license": "MIT",
-  "keywords": ["tts", "text-to-speech", "audio", "docker", "ssh", "remote", "automation", "secrets", "credentials", "sops", "age"]
+  "keywords": ["tts", "text-to-speech", "audio", "docker", "ssh", "remote", "automation", "secrets", "credentials", "sops", "age", "git", "worktree"]
 }
