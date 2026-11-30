@@ -19,7 +19,7 @@ One task, one worktree. The current checkout, main or feature branch, never swit
 
 - Path: `~/wt/<task>/<repo>`, never inside a repo. `<task>` = short kebab-case or the ticket key.
 - Reuse the task's worktree if `git worktree list` shows one.
-- Change: new branch from the fetched remote base. Follow the repo's branch naming.
+- Change: new branch from the fetched remote base. If the user didn't say which base, ask — don't assume `main`. Follow the repo's branch naming.
 - Compare or experiment: detached at the ref.
 - Install or copy the gitignored build inputs it needs.
 
