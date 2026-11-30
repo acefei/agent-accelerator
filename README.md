@@ -41,6 +41,8 @@ Or use the `/plugin` command from inside Claude Code.
 
 ```
 agent-accelerator/
+├── .github/workflows/
+│   └── validate.yml                # CI: skills-ref spec check + claude plugin validate
 ├── .claude-plugin/
 │   └── marketplace.json            # marketplace manifest (lists plugins)
 └── plugins/
