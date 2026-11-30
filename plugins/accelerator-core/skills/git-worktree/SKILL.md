@@ -5,7 +5,7 @@ description: Use a git worktree instead of a new branch in the current checkout 
 
 # Git worktree
 
-One task, one worktree. The main checkout keeps its branch. Never switch it.
+One task, one worktree. The checkout you are in keeps its branch, often a feature branch. Never switch it.
 
 ## When
 
@@ -32,13 +32,15 @@ All worktrees live under one root, never inside a repo:
 ```bash
 repo=$(basename "$(git rev-parse --show-toplevel)")
 wt=~/wt/<task>/$repo
+base=$(git rev-parse --abbrev-ref @{upstream})     # e.g. origin/feature/x; none: ask
 git worktree list                                  # task has one already? reuse it
 git fetch origin
-git worktree add -b <branch> "$wt" origin/<base>   # change
+git worktree add -b <branch> "$wt" "$base"         # change
 git worktree add --detach "$wt" <ref>              # compare / experiment
 ```
 
-- Branch name: follow the repo's convention. Base on the remote ref, not a stale local branch.
+- Base = the branch the task builds on: the current feature branch by default, `main` only when the task targets it. Use the remote ref, not a stale local branch.
+- Branch name: follow the repo's convention.
 - A new worktree has tracked files only. Install or copy gitignored build inputs it needs.
 
 ## Rules
@@ -70,7 +72,7 @@ At session start, or when asked to clean up:
 
 ```bash
 git worktree list --porcelain           # "prunable" = folder gone: git worktree prune
-git branch --merged origin/<base>       # merged task branches: remove worktree + branch
+git branch --merged <base>              # per base (feature or main): remove worktree + branch
 ls ~/wt                                 # empty task folders: rmdir
 ```
 
