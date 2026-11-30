@@ -9,69 +9,38 @@ One task, one worktree. The current checkout, main or feature branch, never swit
 
 ## When
 
-| Need | Worktree |
-|---|---|
-| Parallel task or agent | new branch |
-| Long build must keep running | new branch; build there, edit elsewhere |
-| Compare two versions | `--detach` at the other ref, read only |
-| AI experiment | `--detach`; discard or turn into a branch |
-| Change across repos | same `<task>` in each repo |
-
-## Layout
-
-All worktrees live under one root, never inside a repo:
-
-```
-~/wt/<task>/<repo>
-```
-
-`<task>` is short kebab-case, the ticket key if there is one. A multi-repo task is one folder.
+- Parallel tasks or agents.
+- A long build must keep running.
+- Compare two versions side by side.
+- An AI experiment you may throw away.
+- One change across several repos.
 
 ## Create
 
-```bash
-repo=$(basename "$(git rev-parse --show-toplevel)")
-wt=~/wt/<task>/$repo
-git worktree list                                  # task has one already? reuse it
-git fetch origin
-git worktree add -b <branch> "$wt" origin/<base>   # change
-git worktree add --detach "$wt" <ref>              # compare / experiment
-```
-
-- Branch name: follow the repo's convention. Base on the remote ref, not a stale local branch.
-- A new worktree has tracked files only. Install or copy gitignored build inputs it needs.
+- Path: `~/wt/<task>/<repo>`, never inside a repo. `<task>` = short kebab-case or the ticket key.
+- Reuse the task's worktree if `git worktree list` shows one.
+- Change: new branch from the fetched remote base. Follow the repo's branch naming.
+- Compare or experiment: detached at the ref.
+- Install or copy the gitignored build inputs it needs.
 
 ## Rules
 
-- Work only in `$wt`. Use absolute paths.
-- Never `git stash`: all worktrees share one stash. Commit WIP instead.
-- Refs, config and remotes are shared too. Never move or delete a branch another worktree has checked out.
-- A branch can be checked out in one worktree only.
+- Work only in the worktree. Use absolute paths.
+- Never `git stash`: all worktrees share it. Commit WIP.
+- Never move or delete a branch another worktree has checked out.
 
 ## Finish
 
-Clean up in the same session the task ends.
+Clean up in the session the task ends.
 
-```bash
-git -C "$wt" status --short   # must be empty: commit and push first
-git worktree remove "$wt"     # refuses when dirty: that is the guard
-git branch -d <branch>        # refuses when unmerged: push or ask
-rmdir ~/wt/<task> 2>/dev/null || true
-git worktree prune
-```
-
+- Commit and push. Then `git worktree remove`, `git branch -d`, remove the empty task folder, `git worktree prune`.
 - Never `rm -rf` a worktree.
-- `remove --force` or `branch -D` only when the user says discard, or for a detached experiment with nothing to keep.
-- Remove only worktrees you created. If the user wants one kept, report its path.
+- `--force` or `branch -D` only when the user says discard, or for a detached experiment with nothing to keep.
+- Remove only worktrees you created. If the user keeps one, report its path.
 
 ## Audit
 
 At session start, or when asked to clean up:
 
-```bash
-git worktree list --porcelain           # "prunable" = folder gone: git worktree prune
-git branch --merged origin/<base>       # merged task branches: remove worktree + branch
-ls ~/wt                                 # empty task folders: rmdir
-```
-
-Report what is stale. Ask before removing anything you did not create.
+- Find prunable worktrees, branches merged into their base, and empty folders under `~/wt`.
+- Report them. Ask before removing anything you did not create.
