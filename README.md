@@ -12,6 +12,7 @@ MCP servers that users can install into Claude Code.
 |--------|-------------|
 | [`accelerator-core`](plugins/accelerator-core) | Core skills for remote work over SSH, credential lookup, git worktrees, and terse replies. See the [plugin README](plugins/accelerator-core/README.md). |
 | [`accelerator-loops`](plugins/accelerator-loops) | Claude Loops: scaffold a `claude-loops/` workspace and drive repeatable, verified workflows via slash commands. See the [plugin README](plugins/accelerator-loops/README.md). |
+| [`accelerator-dev`](plugins/accelerator-dev) | Developer workflow skills: systematic debugging, requesting and receiving code review, and worktree isolation. See the [plugin README](plugins/accelerator-dev/README.md). |
 
 ## Install (for users)
 
@@ -22,6 +23,7 @@ claude marketplace add agent-accelerator acefei/agent-accelerator
 # Install a plugin
 claude plugin install accelerator-core@agent-accelerator
 claude plugin install accelerator-loops@agent-accelerator
+claude plugin install accelerator-dev@agent-accelerator
 
 # Verify
 claude plugin list
@@ -39,6 +41,10 @@ agent-accelerator/
 │   └── marketplace.json            # marketplace manifest (lists plugins)
 └── plugins/
     ├── accelerator-core/           # core skills plugin
+    │   ├── .claude-plugin/plugin.json
+    │   ├── skills/                 # one dir per skill, each with SKILL.md
+    │   └── README.md
+    ├── accelerator-dev/            # developer workflow skills
     │   ├── .claude-plugin/plugin.json
     │   ├── skills/                 # one dir per skill, each with SKILL.md
     │   └── README.md

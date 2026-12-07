@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Agent Accelerator — a Claude Code plugin marketplace",
-    "version": "0.13.0"
+    "version": "0.14.0"
   },
   "plugins": [
     {
@@ -28,6 +28,15 @@
       "keywords": ["loops", "workflow", "automation", "agent", "scaffold", "verification"],
       "license": "MIT",
       "version": "0.3.0"
+    },
+    {
+      "name": "accelerator-dev",
+      "description": "Developer workflow skills. See https://github.com/acefei/agent-accelerator/blob/main/plugins/accelerator-dev/README.md",
+      "source": "./plugins/accelerator-dev",
+      "author": { "name": "Fei Su" },
+      "category": "development",
+      "license": "MIT",
+      "version": "0.1.0"
     }
   ]
 }
