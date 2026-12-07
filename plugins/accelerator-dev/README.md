@@ -42,4 +42,4 @@ accelerator-dev/
 
 ## Attribution
 
-Skill text copied from [obra/superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills), pinned at commit `22f0b46`. MIT License, Copyright (c) 2025 Jesse Vincent. See [LICENSE](LICENSE).
+Skills adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills), pinned at commit `22f0b46`, then compressed to the marketplace's terse style. MIT License, Copyright (c) 2025 Jesse Vincent. See [LICENSE](LICENSE).

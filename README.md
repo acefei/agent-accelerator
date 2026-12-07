@@ -47,6 +47,7 @@ agent-accelerator/
     ├── accelerator-dev/            # developer workflow skills
     │   ├── .claude-plugin/plugin.json
     │   ├── skills/                 # one dir per skill, each with SKILL.md
+    │   ├── LICENSE                 # upstream MIT notice (obra/superpowers)
     │   └── README.md
     └── accelerator-loops/          # Claude Loops plugin
         ├── .claude-plugin/plugin.json
