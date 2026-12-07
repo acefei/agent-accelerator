@@ -9,7 +9,7 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 | `receiving-code-review` | Handling review feedback with verification, not performative agreement. |
 | `using-git-worktrees` | Starting isolated feature work; detects existing isolation, prefers native tools, then falls back to git worktrees. |
 
-`using-git-worktrees` overlaps `accelerator-core`'s `git-worktree` skill. Install one of the two, or use `using-git-worktrees` when you want the full isolation and baseline-check workflow.
+`using-git-worktrees` is the only worktree skill in the marketplace.
 
 ## Install
 
