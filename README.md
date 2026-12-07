@@ -18,7 +18,7 @@ MCP servers that users can install into Claude Code.
 
 ```bash
 # Add this marketplace
-claude marketplace add agent-accelerator acefei/agent-accelerator
+claude plugin marketplace add acefei/agent-accelerator
 
 # Install a plugin
 claude plugin install accelerator-core@agent-accelerator

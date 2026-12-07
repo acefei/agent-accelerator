@@ -14,14 +14,15 @@ Optional: stuck, before refactor, after a complex fix.
 
 ## How
 
-1. Get the range:
+1. Get the range. Include uncommitted work:
 
 ```bash
 BASE_SHA=$(git merge-base origin/main HEAD)
-HEAD_SHA=$(git rev-parse HEAD)
+git diff --stat "$BASE_SHA"   # committed, staged, unstaged
+git status --short            # untracked
 ```
 
-2. Dispatch a `general-purpose` subagent. Fill [code-reviewer.md](code-reviewer.md) with `DESCRIPTION`, `PLAN_OR_REQUIREMENTS`, `BASE_SHA`, `HEAD_SHA`.
+2. Dispatch a `general-purpose` subagent. Fill [code-reviewer.md](code-reviewer.md) with `DESCRIPTION`, `PLAN_OR_REQUIREMENTS`, `BASE_SHA`.
 
 3. Act on the report:
 - Critical: fix now.

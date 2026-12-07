@@ -13,7 +13,7 @@ The `talkischeap` rules are adapted from [Caveman](https://github.com/JuliusBrus
 ## Install
 
 ```bash
-claude marketplace add agent-accelerator acefei/agent-accelerator
+claude plugin marketplace add acefei/agent-accelerator
 claude plugin install accelerator-core@agent-accelerator
 ```
 

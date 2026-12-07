@@ -29,10 +29,10 @@ Tests: use `console.error`, not a logger. Log before the operation. Capture the 
 
 ## Pollution
 
-Do not know which test pollutes? Bisect with `find-polluter.sh`:
+Do not know which test pollutes? Bisect with the bundled script. Keep the diagnosed project as cwd:
 
 ```bash
-bash ./find-polluter.sh '.git' 'src/**/*.test.ts'
+bash "$CLAUDE_PLUGIN_ROOT/skills/systematic-debugging/find-polluter.sh" './.test-pollution' 'src/**/*.test.ts'
 ```
 
 ## Rule

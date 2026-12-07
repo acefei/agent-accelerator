@@ -15,12 +15,15 @@ subagent; do all review yourself. Review in passes if the diff is large.
 
 ## Range
 Base: [BASE_SHA]
-Head: [HEAD_SHA]
+Head: working tree (committed, staged, unstaged)
 
 ```bash
-git diff --stat [BASE_SHA]..[HEAD_SHA]
-git diff [BASE_SHA]..[HEAD_SHA]
+git diff --stat [BASE_SHA]
+git diff [BASE_SHA]
+git status --short
 ```
+
+Untracked files show only in `git status --short`. Read each one.
 
 Spec is a vision, not a full enumeration. For behavior it is silent on, use
 what a reasonable user expects. Grade by effect on that user.
@@ -53,4 +56,4 @@ Each: file:line, what, why, fix.
 Ready to merge? Yes | No | With fixes. One or two sentences.
 ````
 
-Placeholders: `[DESCRIPTION]`, `[PLAN_OR_REQUIREMENTS]`, `[BASE_SHA]`, `[HEAD_SHA]`.
+Placeholders: `[DESCRIPTION]`, `[PLAN_OR_REQUIREMENTS]`, `[BASE_SHA]`.

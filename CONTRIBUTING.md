@@ -102,7 +102,7 @@ python3 -m py_compile plugins/<your-plugin>/scripts/*.py
 Then install locally and exercise the plugin:
 
 ```bash
-claude marketplace add agent-accelerator acefei/agent-accelerator
+claude plugin marketplace add acefei/agent-accelerator
 claude plugin install <your-plugin>@agent-accelerator
 ```
 

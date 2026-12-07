@@ -59,6 +59,12 @@ Reviewer says "implement it properly"? Grep for real usage. Unused? Remove it. U
 
 ## GitHub
 
-Reply in the inline thread:
-`gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`
+Reply in the inline thread. `gh api` defaults to GET, so pass `--method POST`, real IDs, and a body:
+
+```bash
+gh api --method POST \
+  repos/$OWNER/$REPO/pulls/$PR/comments/$COMMENT_ID/replies \
+  -f body='Fixed in <sha>: <what changed>.'
+```
+
 Not as a top-level comment.

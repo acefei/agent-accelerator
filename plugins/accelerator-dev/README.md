@@ -14,7 +14,7 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 ## Install
 
 ```bash
-claude marketplace add agent-accelerator acefei/agent-accelerator
+claude plugin marketplace add acefei/agent-accelerator
 claude plugin install accelerator-dev@agent-accelerator
 ```
 
