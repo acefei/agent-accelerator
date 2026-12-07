@@ -8,14 +8,10 @@ MCP servers that users can install into Claude Code.
 
 ## Plugins
 
-| Plugin | Provides | Description |
-|--------|----------|-------------|
-| [`accelerator-core`](plugins/accelerator-core) | `/speak-aloud` command + `remote-ssh-ops` and `secrets-cli` skills | Read Claude's replies aloud via TTS (toggleable, incl. Docker→host bridge), a security-first primitive for remote work over SSH (key-only, strict host keys, guarded edits), and credential lookup from the local sops+age store before Claude asks you for a token. |
-| [`accelerator-loops`](plugins/accelerator-loops) | `/setup-loops` + `/loop-create` `/loop-run` `/loop-status` `/loop-stop` `/loop-remove` commands | Claude Loops: scaffold a `claude-loops/` workspace and drive repeatable, verified workflows via slash commands. `loop-create` interviews you step by step and writes a fully-filled loop. |
-| [`simple-english`](https://github.com/AminBlg/SimpleEnglish) | `simple-english` skill + output style | External, re-published at a pinned commit. Write technical text in ASD-STE100 Simplified Technical English. |
-| [`mattpocock-skills`](https://github.com/mattpocock/skills) | grilling, spec/ticket, TDD, code-review and domain-modelling skills | External, re-published at a pinned commit. Matt Pocock's engineering skills. |
-| [`gh-skills`](https://github.com/cli/cli/tree/trunk/skills) | `gh` and `gh-skill` skills | External, re-published at a pinned commit (a skills folder without a plugin manifest, so `strict: false`). GitHub CLI usage for agents. |
-| [`tokeneconomizer`](https://github.com/microsoft/TokenEconomizer) | hooks + slash commands | External, re-published at a pinned commit. Learns per repository to cut token cost: micro-skills, tool pruning, failure-loop guard. Needs Python 3.10+. |
+| Plugin | Description |
+|--------|-------------|
+| [`accelerator-core`](plugins/accelerator-core) | Core skills for remote work over SSH, credential lookup, and terse replies. See the [plugin README](plugins/accelerator-core/README.md). |
+| [`accelerator-loops`](plugins/accelerator-loops) | Claude Loops: scaffold a `claude-loops/` workspace and drive repeatable, verified workflows via slash commands. See the [plugin README](plugins/accelerator-loops/README.md). |
 
 ## Install (for users)
 
@@ -26,10 +22,6 @@ claude marketplace add agent-accelerator acefei/agent-accelerator
 # Install a plugin
 claude plugin install accelerator-core@agent-accelerator
 claude plugin install accelerator-loops@agent-accelerator
-claude plugin install simple-english@agent-accelerator
-claude plugin install mattpocock-skills@agent-accelerator
-claude plugin install gh-skills@agent-accelerator
-claude plugin install tokeneconomizer@agent-accelerator
 
 # Verify
 claude plugin list
@@ -44,11 +36,8 @@ agent-accelerator/
 ├── .claude-plugin/
 │   └── marketplace.json            # marketplace manifest (lists plugins)
 └── plugins/
-    ├── accelerator-core/           # a plugin (bundles multiple skills)
-    │   ├── .claude-plugin/
-    │   │   └── plugin.json         # plugin manifest
-    │   ├── hooks/hooks.json        # hooks (auto-discovered)
-    │   ├── scripts/                # files referenced via ${CLAUDE_PLUGIN_ROOT}
+    ├── accelerator-core/           # core skills plugin
+    │   ├── .claude-plugin/plugin.json
     │   ├── skills/                 # one dir per skill, each with SKILL.md
     │   └── README.md
     └── accelerator-loops/          # Claude Loops plugin
@@ -58,14 +47,14 @@ agent-accelerator/
         └── README.md
 ```
 
-A plugin may also contain `commands/` (slash commands), `agents/` (subagents), and a root
-`.mcp.json` (MCP servers).
+A plugin may also contain `commands/` (slash commands), `agents/` (subagents), `hooks/`
+(hooks), and a root `.mcp.json` (MCP servers).
 
 ## Add a new plugin
 
 1. Copy an existing plugin dir, e.g. `cp -r plugins/accelerator-core plugins/<your-plugin>`.
 2. Edit `plugins/<your-plugin>/.claude-plugin/plugin.json` (`name`, `description`, `version`).
-3. Replace its skills/hooks/scripts with your own.
+3. Replace its `skills/` with your own.
 4. Add an entry to the `plugins` array in `.claude-plugin/marketplace.json`.
 5. Validate: `claude plugin validate plugins/<your-plugin>/.claude-plugin/plugin.json`.
 
