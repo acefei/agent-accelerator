@@ -1,6 +1,6 @@
 ---
 name: remote-ssh-ops
-description: Work on a REMOTE host over SSH, security first — run commands and edit files on a remote server (e.g. eddie5), not the local filesystem. Use whenever a task runs a remote command or edits/creates remote files. It (1) enforces key-only SSH with strict host keys and no secrets in argv, (2) runs remote commands through a LOGIN shell so ~/.bash_profile loads (required for koji-flow's koji_*/af_push and other profile functions), and (3) edits remote files safely (checksum-guarded, atomic). Any other skill or workflow (including xs-eng-flow) that needs to run commands or change files on a remote SSH host MUST use this skill instead of ad-hoc ssh/scp/sed.
+description: Run commands or edit files on a remote host over SSH, security first. Use for any task that runs a remote command or changes remote files. Other skills that need SSH must use this one, not ad-hoc ssh/scp/sed.
 ---
 
 # Remote SSH Ops
@@ -26,10 +26,10 @@ Options beat `~/.ssh/config`. A host must match `^[A-Za-z0-9._@:][A-Za-z0-9._@:-
 `"${SSH[@]}" -- <host> true`. On `Permission denied (publickey)` stop: the user sets up the key (`!` prefix): `ssh-keygen -t ed25519` with a passphrase and an agent, then `ssh-copy-id`. New host: the user connects once (`! ssh <host> true`) and checks the fingerprint with the host's owner.
 
 ## 2. Run commands (login shell)
-koji-flow functions (`koji_*`, `af_push`) live in `~/.bash_profile`: use `bash -l`, script on stdin, quoted delimiter.
+Profile functions (defined in `~/.bash_profile`) load only in a login shell: use `bash -l`, script on stdin, quoted delimiter.
 ```bash
 { printf 'name=%q\n' "$name"; cat <<'EOF'; } | "${SSH[@]}" -- <host> 'bash -l -s'
-koji_submit "$name"
+my_profile_function "$name"
 EOF
 ```
 - Exit 255: ssh failed, the command may or may not have run; else it is the command's code. After 255 on a mutating command, check the state read-only before retrying.
@@ -54,4 +54,4 @@ EOF
 ```
 The guard refuses a concurrent change or a bad pull (it narrows the race, no lock). `mv` is atomic, keeps mode and owner (a file you cannot `chown` is not replaced) and drops hard links, ACLs and xattrs: edit those in place.
 
-A caller's SSH wrapper (e.g. `xs-eng-flow`'s `XSFLOW_SSH`) sets connection details, never exceptions to Never.
+A caller's SSH wrapper sets connection details, never exceptions to Never.

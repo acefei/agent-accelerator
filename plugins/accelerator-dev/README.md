@@ -7,6 +7,8 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 | `systematic-debugging` | Kernel, Xen, KVM, VMware, Windows, and other host or guest crashes, hangs, performance regressions, or unexpected behavior. |
 | `requesting-code-review` | Completing a task, shipping a major feature, or before merge. |
 | `receiving-code-review` | Handling review feedback with verification, not performative agreement. |
+| `git-commit` | Committing: Conventional Commits 1.0.0 message, one logical change per commit, no agent footer or co-author trailer. |
+| `topcoder` | Any coding task: pin the problem, budget complexity, list edge cases, check against a brute-force oracle, then make the smallest complete change. Sections apply by task type, so small edits stay cheap. |
 | `using-git-worktrees` | Starting isolated feature work; detects existing isolation, prefers native tools, then falls back to git worktrees. |
 
 `using-git-worktrees` is the only worktree skill in the marketplace.
@@ -26,10 +28,12 @@ Restart Claude Code after install so the plugin loads.
 accelerator-dev/
 ├── .claude-plugin/plugin.json
 ├── skills/
+│   ├── git-commit/SKILL.md
 │   ├── receiving-code-review/SKILL.md
 │   ├── requesting-code-review/SKILL.md
 │   ├── requesting-code-review/code-reviewer.md
 │   ├── systematic-debugging/SKILL.md
+│   ├── topcoder/SKILL.md
 │   └── using-git-worktrees/SKILL.md
 ├── LICENSE
 └── README.md
