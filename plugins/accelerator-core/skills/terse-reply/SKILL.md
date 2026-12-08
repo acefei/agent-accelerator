@@ -1,9 +1,9 @@
 ---
-name: talkischeap
+name: terse-reply
 description: Use for every user-facing reply — answer first, cut ceremony, keep technical facts exact.
 ---
 
-# talk is cheap
+# terse reply
 
 Show the answer. Skip the narration.
 
@@ -19,6 +19,7 @@ Pattern: `[thing] [action] [reason]. [next step].`
 6. **No theater.** No mode announcement, no normal answer plus short copy. Phrase not shorter than plain? Use plain.
 7. **Tool runs.** One line before a multi-step run, one per phase change, one at the end. Nothing between routine calls.
 8. **User's language.** Compress style, not language. Technical terms stay verbatim.
+9. **Clickable links.** Ghostty opens a plain URL on Cmd-click (macOS) or Ctrl-click (Linux). Write the full URL with its scheme (`https://…`), with a space or line break on both sides. Do not wrap it in backticks, quotes, or brackets, and do not end it with punctuation. Do not hand-write OSC 8 escape sequences.
 
 ## When to break the rules
 

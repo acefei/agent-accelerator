@@ -1,6 +1,6 @@
 ---
 name: secrets-cli
-description: Look up credentials in the local `secrets` CLI (sops + age) BEFORE asking the user for them. Use whenever a task needs a token, password, API key, connection string or any other credential to reach a resource — a GitHub / Jira / Jenkins / Artifactory API, a database, a container registry, an SSH host, or a script that reads an env var. Also use when a command fails with 401 / 403 / "authentication required", when a `.env` value is missing, or when the user asks to store, list, search or inject a secret. Inject values with `secrets exec` so they never reach the transcript, argv or shell history. Only ask the user if the store does not have the name.
+description: Look up credentials in the local `secrets` CLI (sops + age) before asking the user. Use when a task needs a token, password, API key, or login; on 401/403 or a missing `.env` value; or to store, list, search, or inject a secret. Inject with `secrets exec`.
 ---
 
 # Secrets CLI

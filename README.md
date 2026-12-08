@@ -11,8 +11,7 @@ MCP servers that users can install into Claude Code.
 | Plugin | Description |
 |--------|-------------|
 | [`accelerator-core`](plugins/accelerator-core) | Core skills for remote work over SSH, credential lookup, and terse replies. See the [plugin README](plugins/accelerator-core/README.md). |
-| [`accelerator-loops`](plugins/accelerator-loops) | Claude Loops: scaffold a `claude-loops/` workspace and drive repeatable, verified workflows via slash commands. See the [plugin README](plugins/accelerator-loops/README.md). |
-| [`accelerator-dev`](plugins/accelerator-dev) | Developer workflow skills: kernel and hypervisor debugging, requesting and receiving code review, and worktree isolation. See the [plugin README](plugins/accelerator-dev/README.md). |
+| [`accelerator-dev`](plugins/accelerator-dev) | Developer workflow skills: kernel and hypervisor debugging, requesting and receiving code review, worktree isolation, Conventional Commits, and the `topcoder` general coding rules. See the [plugin README](plugins/accelerator-dev/README.md). |
 
 ## Install (for users)
 
@@ -22,7 +21,6 @@ claude plugin marketplace add acefei/agent-accelerator
 
 # Install a plugin
 claude plugin install accelerator-core@agent-accelerator
-claude plugin install accelerator-loops@agent-accelerator
 claude plugin install accelerator-dev@agent-accelerator
 
 # Verify
@@ -44,15 +42,10 @@ agent-accelerator/
     │   ├── .claude-plugin/plugin.json
     │   ├── skills/                 # one dir per skill, each with SKILL.md
     │   └── README.md
-    ├── accelerator-dev/            # developer workflow skills
-    │   ├── .claude-plugin/plugin.json
-    │   ├── skills/                 # one dir per skill, each with SKILL.md
-    │   ├── LICENSE                 # upstream MIT notice (obra/superpowers)
-    │   └── README.md
-    └── accelerator-loops/          # Claude Loops plugin
+    └── accelerator-dev/            # developer workflow skills
         ├── .claude-plugin/plugin.json
-        ├── commands/               # setup-loops, loop-create/run/status/stop/remove
-        ├── templates/              # bundled scaffolding (${CLAUDE_PLUGIN_ROOT})
+        ├── skills/                 # one dir per skill, each with SKILL.md
+        ├── LICENSE                 # upstream MIT notice (obra/superpowers)
         └── README.md
 ```
 
