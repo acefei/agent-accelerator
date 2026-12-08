@@ -8,8 +8,6 @@ Core plugin for the **agent-accelerator** marketplace.
 | `secrets-cli` (skill) | Ask the store before asking you: look a credential up in the local `secrets` CLI (sops + age), inject it with `secrets exec` so it never reaches the transcript or `ps`, and only prompt you when the name is absent. |
 | `talkischeap` (skill) | Terse replies: answer first, cut ceremony, keep technical facts exact. Use every reply while enabled. |
 
-The `talkischeap` rules are adapted from [Caveman](https://github.com/JuliusBrussee/caveman/tree/main/skills/caveman), rewritten for this marketplace.
-
 ## Install
 
 ```bash
