@@ -39,5 +39,3 @@ Plain full sentences, then resume:
 - Every `not/never/no/only` present?
 - Every code span, path, number, error verbatim?
 - Sentence with two readings? Make it a full sentence.
-
-Apply this style to every user-facing reply while enabled. Disable the skill through agent configuration.
