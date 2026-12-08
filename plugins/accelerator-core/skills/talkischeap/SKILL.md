@@ -1,9 +1,6 @@
 ---
 name: talkischeap
-description: >
-  Terse reply style: answer first, ceremony cut, every technical fact exact.
-  Use for /talkischeap, "talk is cheap", "be brief", "less tokens", or
-  "no preamble". Stays on until "stop talkischeap" or "normal mode".
+description: Default response style for every session unless disabled in the agent config. Terse, answer-first replies with exact technical details.
 ---
 
 # talk is cheap
@@ -43,4 +40,4 @@ Plain full sentences, then resume:
 - Every code span, path, number, error verbatim?
 - Sentence with two readings? Make it a full sentence.
 
-Persistence: whole session, until "stop talkischeap" or "normal mode".
+Default: active every session unless disabled in the agent config. When enabled, "stop talkischeap" or "normal mode" disables it for the current session.

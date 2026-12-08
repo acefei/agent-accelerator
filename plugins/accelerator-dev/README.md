@@ -4,7 +4,7 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 
 | Skill | Use when |
 |-------|----------|
-| `systematic-debugging` | Any bug, test failure, or unexpected behavior, before proposing a fix. |
+| `systematic-debugging` | Kernel, Xen, KVM, VMware, Windows, and other host or guest crashes, hangs, performance regressions, or unexpected behavior. |
 | `requesting-code-review` | Completing a task, shipping a major feature, or before merge. |
 | `receiving-code-review` | Handling review feedback with verification, not performative agreement. |
 | `using-git-worktrees` | Starting isolated feature work; detects existing isolation, prefers native tools, then falls back to git worktrees. |
@@ -30,11 +30,6 @@ accelerator-dev/
 │   ├── requesting-code-review/SKILL.md
 │   ├── requesting-code-review/code-reviewer.md
 │   ├── systematic-debugging/SKILL.md
-│   ├── systematic-debugging/root-cause-tracing.md
-│   ├── systematic-debugging/defense-in-depth.md
-│   ├── systematic-debugging/condition-based-waiting.md
-│   ├── systematic-debugging/condition-based-waiting-example.ts
-│   ├── systematic-debugging/find-polluter.sh
 │   └── using-git-worktrees/SKILL.md
 ├── LICENSE
 └── README.md

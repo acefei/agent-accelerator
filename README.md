@@ -12,7 +12,7 @@ MCP servers that users can install into Claude Code.
 |--------|-------------|
 | [`accelerator-core`](plugins/accelerator-core) | Core skills for remote work over SSH, credential lookup, and terse replies. See the [plugin README](plugins/accelerator-core/README.md). |
 | [`accelerator-loops`](plugins/accelerator-loops) | Claude Loops: scaffold a `claude-loops/` workspace and drive repeatable, verified workflows via slash commands. See the [plugin README](plugins/accelerator-loops/README.md). |
-| [`accelerator-dev`](plugins/accelerator-dev) | Developer workflow skills: systematic debugging, requesting and receiving code review, and worktree isolation. See the [plugin README](plugins/accelerator-dev/README.md). |
+| [`accelerator-dev`](plugins/accelerator-dev) | Developer workflow skills: kernel and hypervisor debugging, requesting and receiving code review, and worktree isolation. See the [plugin README](plugins/accelerator-dev/README.md). |
 
 ## Install (for users)
 
