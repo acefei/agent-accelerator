@@ -1,6 +1,6 @@
 ---
 name: talkischeap
-description: "Use for every user-facing reply: answer first, cut ceremony, keep technical facts exact."
+description: Use for every user-facing reply — answer first, cut ceremony, keep technical facts exact.
 ---
 
 # talk is cheap
