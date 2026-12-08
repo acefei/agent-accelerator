@@ -1,6 +1,6 @@
 ---
 name: talkischeap
-description: Default response style for every session unless disabled in the agent config. Terse, answer-first replies with exact technical details.
+description: Active every session unless disabled in the agent config. Terse, answer-first replies with exact technical details.
 ---
 
 # talk is cheap
