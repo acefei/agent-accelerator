@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Agent Accelerator — a Claude Code plugin marketplace",
-    "version": "1.1.1"
+    "version": "2.0.0"
   },
   "plugins": [
     {
@@ -18,16 +18,6 @@
       "category": "productivity",
       "license": "MIT",
       "version": "1.2.0"
-    },
-    {
-      "name": "accelerator-loops",
-      "description": "Claude Loops: scaffold a claude-loops/ workspace and create, run, stop, and remove repeatable workflows.",
-      "source": "./plugins/accelerator-loops",
-      "author": { "name": "Fei Su" },
-      "category": "productivity",
-      "keywords": ["loops", "workflow", "automation", "agent", "scaffold", "verification"],
-      "license": "MIT",
-      "version": "0.3.1"
     },
     {
       "name": "accelerator-dev",
