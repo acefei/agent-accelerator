@@ -1,6 +1,6 @@
 ---
 description: Initialize a claude-loops/ workspace in this project from the bundled template
-argument-hint: "[example]  (add 'example' to also drop the branch-sync sample loop)"
+argument-hint: "[example]"
 ---
 
 Initialize a **Claude Loops** workspace in the current project.

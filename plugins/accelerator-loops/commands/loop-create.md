@@ -1,6 +1,6 @@
 ---
 description: Interview the user step by step, then scaffold a fully-filled loop from _template/
-argument-hint: '[loop-name] ["One-sentence goal"]  (both optional — you will be asked)'
+argument-hint: '[loop-name] ["goal"]'
 ---
 
 Create a new loop in `claude-loops/`, by **interviewing the user first**.

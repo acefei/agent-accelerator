@@ -1,60 +1,41 @@
-# agent-accelerator — agent guide
+# agent-accelerator
 
-This repo is a **Claude Code plugin marketplace**: plugins under `plugins/<plugin>/` ship
-skills, agents, commands, hooks, and MCP servers. `README.md` advertises every plugin and
-its skills; each plugin has its own `README.md`, and each skill documents itself in
-`skills/<skill>/SKILL.md`.
+Claude Code plugin marketplace. Plugins live in `plugins/<plugin>/` and ship skills, agents, commands, hooks, and MCP servers. How to add a component: `CONTRIBUTING.md`.
 
-## Response style
+## Keep docs in sync
 
-When available and enabled, load `terse-reply` before replying and apply it to every user-facing response. Disable it only through agent skill configuration.
+Add, rename, remove, or materially change a component (skill, agent, command, hook, MCP server, plugin)? Update its docs in the same commit. Code without docs, or docs without code, is a bug.
 
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the per-component *how to add* mechanics.
-This file covers the rule those mechanics forget: **keep the docs in sync with the code,
-in the same change.**
+1. Root `README.md`: Plugins table, Layout tree, install commands.
+2. `plugins/<plugin>/README.md`: skill table and layout.
+3. `SKILL.md` `description`: accurate and trigger-oriented.
+4. `.claude-plugin/marketplace.json`: entry matches the plugin's `plugin.json`.
+5. Versions: bump `version` in `plugin.json` and its marketplace entry, and `metadata.version` in the marketplace. Patch by default, minor for a user-visible feature, major for a breaking change.
+6. Run `claude plugin validate .`. CI runs it too.
 
-## Keep docs aligned with components (do this whenever a component changes)
+Scripts are payload for a skill, command, or hook. They get no README row.
 
-When you **add, rename, remove, or materially change** any component — a skill, agent,
-command, hook, MCP server, script, or a whole plugin — update its advertising surface in
-the **same** change. A component that exists in code but not in the README (or vice-versa)
-is a bug.
+## Terse metadata
 
-1. **Root `README.md`**
-   - Update the **Plugins** table (plugin · skills · description).
-   - Update the **Layout** tree if files were added or removed.
-   - Keep the install commands correct for every installable plugin.
-2. **`plugins/<plugin>/README.md`** — update the plugin's own skill table / layout to match.
-3. **`skills/<skill>/SKILL.md`** — the `description` frontmatter is what makes Claude
-   invoke the skill; keep it accurate and trigger-oriented.
-4. **`.claude-plugin/marketplace.json`** — register/unregister plugins; keep the
-   marketplace entry `description` in step with the plugin's `plugin.json`.
-5. **Bump the version** — edit the `"version"` field by hand in **both**
-   `plugins/<plugin>/.claude-plugin/plugin.json` **and** the marketplace `metadata.version`
-   in `.claude-plugin/marketplace.json` when releasing. Default to a patch bump; minor for
-   a user-visible feature, major for a breaking change.
-6. **Validate** — run `claude plugin validate .` before finishing (CI also runs it).
+Applies to `description`, `argument-hint`, and any other metadata that loads into context for every session.
 
-## Manifest rules (validation gotchas)
+- Say what it does and when to use it. One or two short sentences.
+- Keep every trigger that makes Claude invoke it correctly: task types, domain terms, phrases users say.
+- Cut filler, background, how-it-works, and examples. Detail belongs in the body.
+- Add "Skip when ..." only if the skill would misfire on neighboring tasks.
+- Test: from the description alone, would Claude load it for the right tasks and not for near misses? A cut that loses a trigger goes back in.
 
-- `version` is effectively **required** in `plugin.json` and each marketplace entry.
-- If you declare `skills`/`commands` in `plugin.json`, they must be **arrays**. You may
-  omit them entirely and rely on auto-discovery from `skills/` and `commands/`.
-- Do **not** declare `agents` or `hooks` in `plugin.json` — auto-discovered from `agents/`
-  and `hooks/hooks.json`; declaring them triggers errors.
-- Reference bundled files via `${CLAUDE_PLUGIN_ROOT}` — never hard-code absolute paths.
+## Manifest rules
 
-## Definition of done for a feature change
+- `version` is required in `plugin.json` and in each marketplace entry.
+- `skills` and `commands` in `plugin.json` are arrays, or omit them and rely on auto-discovery.
+- Never declare `agents` or `hooks` in `plugin.json`. Both are auto-discovered.
+- Reference bundled files with `${CLAUDE_PLUGIN_ROOT}`, never absolute paths.
+- Never commit secrets. Use `${ENV_VAR}` in `.mcp.json` and hooks.
 
-- [ ] component file(s) created/edited (per CONTRIBUTING)
-- [ ] root README Plugins table + Layout tree updated
-- [ ] affected `plugins/<plugin>/README.md` updated
-- [ ] `marketplace.json` entry consistent with the plugin's `plugin.json`
-- [ ] `claude plugin validate .` passes
+## Done when
 
-## Don't
-
-- **Don't** land a component without updating the README surface — silent drift.
-- **Don't** commit secrets in `.mcp.json` or hooks — use `${ENV_VAR}` expansion.
-- **Don't** invent component types: scripts are payload invoked by a skill/command/hook,
-  not a component — they don't get their own README row.
+- [ ] Component files follow `CONTRIBUTING.md`.
+- [ ] READMEs and marketplace entry match the code.
+- [ ] Versions bumped.
+- [ ] `claude plugin validate .` passes.

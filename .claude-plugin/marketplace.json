@@ -3,7 +3,7 @@
   "name": "agent-accelerator",
   "owner": {
     "name": "Fei Su",
-    "email": "fei.su@citrix.com"
+    "email": "1448772+acefei@users.noreply.github.com"
   },
   "metadata": {
     "description": "Agent Accelerator — a Claude Code plugin marketplace",
@@ -21,13 +21,13 @@
     },
     {
       "name": "accelerator-loops",
-      "description": "Claude Loops: repeatable, verified workflows around the model. Scaffold a claude-loops/ workspace and drive loops (create, run, status, stop, remove) via slash commands.",
+      "description": "Claude Loops: scaffold a claude-loops/ workspace and create, run, stop, and remove repeatable workflows.",
       "source": "./plugins/accelerator-loops",
       "author": { "name": "Fei Su" },
       "category": "productivity",
       "keywords": ["loops", "workflow", "automation", "agent", "scaffold", "verification"],
       "license": "MIT",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "name": "accelerator-dev",

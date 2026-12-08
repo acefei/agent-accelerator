@@ -1,6 +1,6 @@
 ---
 description: Show the state of Claude Loops (reads each loop's PROGRESS.md)
-argument-hint: '[loop-name]   (omit for a table of every loop)'
+argument-hint: '[loop-name]'
 ---
 
 Report the state of the loops in `claude-loops/`.

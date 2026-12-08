@@ -1,7 +1,7 @@
 {
   "name": "accelerator-loops",
-  "version": "0.3.0",
-  "description": "Claude Loops: repeatable, verified workflows around the model. Scaffold a claude-loops/ workspace and drive loops (create, run, status, stop, remove) via slash commands.",
+  "version": "0.3.1",
+  "description": "Claude Loops: scaffold a claude-loops/ workspace and create, run, stop, and remove repeatable workflows.",
   "author": {
     "name": "Fei Su"
   },
