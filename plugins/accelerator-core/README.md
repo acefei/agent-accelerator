@@ -6,7 +6,7 @@ Core plugin for the **agent-accelerator** marketplace.
 |-----------|--------------|
 | `remote-ssh-ops` (skill) | Safe remote work over SSH, security first: key-only auth with enforced options, strict host keys, no secrets in argv, login-shell scripts over stdin, checksum-guarded atomic file edits. |
 | `secrets-cli` (skill) | Ask the store before asking you: look a credential up in the local `secrets` CLI (sops + age), inject it with `secrets exec` so it never reaches the transcript or `ps`, and only prompt you when the name is absent. |
-| `talkischeap` (skill) | Default response style in every session unless disabled in the agent config. Answer first; keep technical facts, code, paths, and errors exact. |
+| `talkischeap` (skill) | Terse replies: answer first, cut ceremony, keep technical facts exact. Use every reply while enabled. |
 
 The `talkischeap` rules are adapted from [Caveman](https://github.com/JuliusBrussee/caveman/tree/main/skills/caveman), rewritten for this marketplace.
 

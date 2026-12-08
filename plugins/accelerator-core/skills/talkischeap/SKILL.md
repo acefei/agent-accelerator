@@ -1,6 +1,6 @@
 ---
 name: talkischeap
-description: Active every session unless disabled in the agent config. Terse, answer-first replies with exact technical details.
+description: "Use for every user-facing reply: answer first, cut ceremony, keep technical facts exact."
 ---
 
 # talk is cheap
@@ -40,4 +40,4 @@ Plain full sentences, then resume:
 - Every code span, path, number, error verbatim?
 - Sentence with two readings? Make it a full sentence.
 
-Default: active every session unless disabled in the agent config. When enabled, "stop talkischeap" or "normal mode" disables it for the current session.
+Apply this style to every user-facing reply while enabled. Disable the skill through agent configuration.
