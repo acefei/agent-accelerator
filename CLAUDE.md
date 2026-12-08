@@ -7,7 +7,7 @@ its skills; each plugin has its own `README.md`, and each skill documents itself
 
 ## Response style
 
-When available and enabled, load `talkischeap` before replying and apply it to every user-facing response. Disable it only through agent skill configuration.
+When available and enabled, load `terse-reply` before replying and apply it to every user-facing response. Disable it only through agent skill configuration.
 
 See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the per-component *how to add* mechanics.
 This file covers the rule those mechanics forget: **keep the docs in sync with the code,
