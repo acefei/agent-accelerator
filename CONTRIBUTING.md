@@ -79,8 +79,8 @@ that one marketplace installs everything:
 
 The upstream repo must have `.claude-plugin/plugin.json` at its root. For a plugin in a
 subfolder, use `"source": "git-subdir"` with a `path`. For a plain skills folder with no
-`plugin.json`, also set `"strict": false` and list the skill folders in `"skills"`, as the
-`gh-skills` entry does. Set the entry
+`plugin.json`, also set `"strict": false` and list the skill folders in `"skills"`, as a
+`git-subdir` entry with an explicit skills list does. Set the entry
 `version` to the `version` in that file at the pinned commit. To update, change `sha` and
 `version` together, then bump `metadata.version`.
 
@@ -102,14 +102,14 @@ python3 -m py_compile plugins/<your-plugin>/scripts/*.py
 Then install locally and exercise the plugin:
 
 ```bash
-claude marketplace add agent-accelerator acefei/agent-accelerator
+claude plugin marketplace add acefei/agent-accelerator
 claude plugin install <your-plugin>@agent-accelerator
 ```
 
 ## Commit & PR conventions
 
 - Use **Conventional Commits**: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`.
-  Example: `feat(speak-aloud): add Windows SAPI support`.
+  Example: `feat(accelerator-core): add a new skill`.
 - Keep each plugin's changes in focused commits.
 - In the PR description, say what the plugin does and how you tested it (commands run,
   environments covered).
