@@ -1,6 +1,6 @@
 ---
 name: requesting-code-review
-description: Get an independent review before issues cascade. Use after a task, a major feature, or before merge.
+description: Get an independent review before issues cascade. Invoke whenever the user asks to have their own diff, branch, or work reviewed or checked by someone else: a second opinion, after a task or major feature, before opening a PR, or before merge.
 ---
 
 # requesting code review

@@ -1,6 +1,6 @@
 ---
 name: terse-reply
-description: Use for every user-facing reply — answer first, cut ceremony, keep technical facts exact.
+description: MUST be invoked first on every user message, including one-line factual questions and explanations, before any answer is written. Sets the reply style - answer first, cut ceremony, keep technical facts exact.
 ---
 
 # terse reply

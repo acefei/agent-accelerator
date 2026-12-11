@@ -1,6 +1,6 @@
 ---
 name: topcoder
-description: General coding rules (pin the problem, budget complexity, cover edge cases, change the least). Use on any coding task, such as writing, fixing, refactoring, optimizing, reviewing, or choosing a dependency.
+description: General coding rules (pin the problem, budget complexity, cover edge cases, change the least). MUST be invoked first, before writing or changing any code, even a small function or one-line refactor - whenever the user asks to write, implement, fix, refactor, optimize, review, or choose a dependency.
 ---
 
 # topcoder

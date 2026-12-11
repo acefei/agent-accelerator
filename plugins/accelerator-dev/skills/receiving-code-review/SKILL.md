@@ -1,6 +1,6 @@
 ---
 name: receiving-code-review
-description: Evaluate review feedback before implementing. Use when feedback is unclear, questionable, or conflicts with the codebase.
+description: Evaluate review feedback before implementing. Invoke whenever the user relays or you receive a reviewer comment, PR feedback, or review suggestion (for example "the reviewer says rename X"), before deciding what to do with it, especially if it is unclear, questionable, or conflicts with the codebase, existing names, or other requirements.
 ---
 
 # receiving code review

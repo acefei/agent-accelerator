@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: Find root cause before changes. Use for kernel, Xen, KVM, VMware, Windows, and other host or guest crashes, hangs, performance regressions, or unexpected behavior.
+description: Find root cause before changes. Invoke before proposing any fix when something is crashing, panicking, hanging, slow, failing to boot, or regressed and the cause is unknown - kernel panics, Xen, KVM, VMware, Windows host or guest crashes, boot failures after an update, latency or performance regressions after a deploy, or unexpected behavior.
 ---
 
 # systematic system debugging
