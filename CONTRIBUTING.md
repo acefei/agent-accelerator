@@ -97,7 +97,14 @@ claude plugin validate plugins/<your-plugin>/.claude-plugin/plugin.json
 # Lint any scripts you add
 bash -n plugins/<your-plugin>/scripts/*.sh
 python3 -m py_compile plugins/<your-plugin>/scripts/*.py
+
+# NVIDIA SkillEvaluator Tier 1 checks for one skill (Python 3.12+)
+uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --no-llm
 ```
+
+CI runs SkillEvaluator Tier 1 on every skill in advisory mode: findings appear in the run summary and the
+`skill-evaluator-tier1-*` artifact but do not fail the run. Local results can differ from CI, which uses the
+pinned image with every scanner installed.
 
 Then install locally and exercise the plugin:
 
