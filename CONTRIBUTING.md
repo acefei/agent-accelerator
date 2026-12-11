@@ -103,8 +103,9 @@ uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<your-plugin>/skil
 ```
 
 CI runs SkillEvaluator Tier 1 on every skill in advisory mode: findings appear in the run summary and the
-`skill-evaluator-tier1-*` artifact but do not fail the run. Local results can differ from CI, which uses the
-pinned image with every scanner installed.
+`skill-evaluator-tier1-*` artifact but do not fail the run. An incomplete scan still fails it. SkillSpector
+cannot finish a skill whose code builds a command at run time, such as `eval "$(...)"`, so prefer a fixed
+command. Local results can differ from CI, which uses the pinned image with every scanner installed.
 
 Then install locally and exercise the plugin:
 

@@ -33,8 +33,8 @@ jobs:
 
   # NVIDIA SkillEvaluator Tier 1 on every skill under plugins/: schema, security, PII, license, Unicode,
   # quality score, script lint and harness checks, without a model key. Pins come from its 1.4.0 release bundle
-  # (ci/bundles/1.4.0/skill-checks.yml). Advisory: results go to the run summary and the
-  # skill-evaluator-tier1-* artifact, and do not fail the run.
+  # (ci/bundles/1.4.0/skill-checks.yml). Advisory: findings go to the run summary and the
+  # skill-evaluator-tier1-* artifact, and do not fail the run. An incomplete scan or a scanner error still fails it.
   skill-evaluator:
     uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@4ed3aecd24d368b74e9e9ea21fac08a104723667
     with:
