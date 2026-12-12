@@ -5,7 +5,7 @@ description: Isolate feature work in a worktree. Use when the current workspace 
 
 # using git worktrees
 
-Detect isolation first. Prefer native tools. Then git. Never fight the harness.
+Detect isolation first. Then create the worktree with plain git, in the user's chosen location.
 
 ## 0. Detect
 
@@ -30,18 +30,12 @@ Normal repo? Ask consent before creating a worktree, unless the user already sta
 
 ## 1. Create
 
-### Native tool first
-
-`EnterWorktree`, `WorktreeCreate`, `/worktree`, or `--worktree`? Use it. Skip to step 2.
-
-### Git fallback
-
-Only with no native tool.
+Use plain `git worktree add`. Native tools (`EnterWorktree`, `--worktree`, subagent isolation) choose their own
+folder and ignore the user's location. Use one only when the user asks for it.
 
 Directory order:
-1. User preference.
-2. Existing `.worktrees/` (preferred) or `worktrees/`.
-3. Default `.worktrees/` at the project root.
+1. Location the user set in their `CLAUDE.md` or `AGENTS.md`.
+2. Default `~/wt/<repo>/<task-slug>`.
 
 Set both variables before creating:
 
@@ -100,9 +94,8 @@ Dirty worktree? Do not remove. Ask the user. Stale worktrees from other tasks? R
 
 ## Rules
 
-- Native tool beats `git worktree add`.
-- Unignored directory commits the whole tree. Verify.
+- User's location beats native tools. Default `~/wt/<repo>/<task-slug>`.
+- Unignored in-repo directory commits the whole tree. Verify.
 - Dirty baseline makes later failures ambiguous. Test first.
-- No native tool? Git fallback.
 - No `package.json` or `Cargo.toml`? Skip install.
 - Finish only what you created.

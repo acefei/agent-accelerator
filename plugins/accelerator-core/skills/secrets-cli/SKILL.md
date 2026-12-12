@@ -42,7 +42,7 @@ Pick the narrowest form that works.
 |---|---|
 | Run one command that reads env vars | `secrets exec -- <cmd> <args>` |
 | Same, but hide the rest of your environment | `secrets exec --pristine -- <cmd>` |
-| Load a named subset into this shell | `eval "$(secrets export --file names.txt)"` |
+| Load a named subset into this shell | `source <(secrets export --file names.txt)` |
 | Feed one value on stdin | `secrets get NAME \| <cmd> --token-stdin` |
 
 `secrets exec` is the default. It adds the values to the child environment only, so
