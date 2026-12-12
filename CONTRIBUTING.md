@@ -98,22 +98,35 @@ claude plugin validate plugins/<your-plugin>/.claude-plugin/plugin.json
 bash -n plugins/<your-plugin>/scripts/*.sh
 python3 -m py_compile plugins/<your-plugin>/scripts/*.py
 
-# NVIDIA SkillEvaluator Tier 1 checks for one skill (Python 3.12+)
+# NVIDIA SkillEvaluator Tier 1 checks for one skill, as the CI gate runs them (Python 3.12+).
+# For a skill listed in .skillevaluator/skillspector-baselines.yaml, add --skillspector-baseline <its baseline>.
 uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --no-llm
 
-# The same with the LLM checks CI runs, using an NVIDIA API key
+# The same with the LLM checks CI reports, using an NVIDIA API key
 NVIDIA_API_KEY=... SKILL_EVAL_LLM_PROVIDER=nv_build SKILL_EVAL_LLM_MODEL=nvidia/nemotron-3-ultra-550b-a55b \
   uvx --from 'skillevaluator[llm]==1.4.0' skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --llm
 ```
 
-CI runs SkillEvaluator Tier 1 on every skill in advisory mode: findings appear in the run summary and the
-`skill-evaluator-tier1-*` artifact but do not fail the run. An incomplete scan still fails it. Pushes and PRs
-from this repository add LLM checks (SkillSpector LLM security, verification and a rubric) through NVIDIA's API,
-with the `NVIDIA_API_KEY` repo secret and `nemotron-3-ultra-550b-a55b`; PRs from forks get no secrets and run
-without them. SkillEvaluator's default NVIDIA model, `nemotron-3.5-lightning-30b-a3b`, truncates its replies and
-leaves the scan incomplete, so keep the override. SkillSpector
-cannot finish a skill whose code builds a command at run time, such as `eval "$(...)"`, so prefer a fixed
-command. Local results can differ from CI, which uses the pinned image with every scanner installed.
+CI runs SkillEvaluator Tier 1 in two jobs. Each scans the skills a PR changes (a PR that changes CI setup scans
+every skill); a push to `main` scans every skill.
+
+- `skill-gate` is the quality gate. It runs static checks only, so its verdict is the same on every run. On a PR,
+  any failing changed skill fails the check. On a push it only reports.
+- `skill-llm-report` adds LLM checks (SkillSpector LLM security, verification and a rubric) through NVIDIA's API,
+  with the `NVIDIA_API_KEY` repo secret and `nemotron-3-ultra-550b-a55b`. Their scores vary between runs, so this
+  job only reports, in the run summary and the `skill-evaluator-llm-*` artifact. PRs from forks get no secrets and
+  run without them. SkillEvaluator's default NVIDIA model, `nemotron-3.5-lightning-30b-a3b`, truncates its
+  replies and leaves the scan incomplete, so keep the override.
+
+An incomplete scan fails either job. SkillSpector cannot finish a skill whose code builds a command at run time,
+such as `eval "$(...)"`, so prefer a fixed command. Local results can differ from CI, which uses the pinned image
+with every scanner installed.
+
+A SkillSpector false positive goes in a reviewed baseline, not around the gate. Generate it with
+`skillspector baseline <skill> --no-llm -o .skillevaluator/baselines/<skill>.yaml`. Keep only the reviewed
+fingerprints, write a reason for each, and map the skill in `.skillevaluator/skillspector-baselines.yaml`. CI
+reads these files from the PR's target branch, so merge the baseline in its own PR first. A fingerprint covers
+the flagged line and nearby lines: editing them, or a new SkillSpector version, needs a new baseline.
 
 Then install locally and exercise the plugin:
 

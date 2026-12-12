@@ -31,23 +31,43 @@ jobs:
           npm install -g @anthropic-ai/claude-code@2.1.332
           claude plugin validate .
 
-  # NVIDIA SkillEvaluator Tier 1 on every skill under plugins/: schema, security, PII, license, Unicode,
-  # quality score, script lint and harness checks. Pins come from its 1.4.0 release bundle
-  # (ci/bundles/1.4.0/skill-checks.yml). Advisory: findings go to the run summary and the
-  # skill-evaluator-tier1-* artifact, and do not fail the run. An incomplete scan or a scanner error still fails it.
-  # LLM checks (SkillSpector LLM security, verification, rubric) call NVIDIA's API with the NVIDIA_API_KEY repo
-  # secret. Fork PRs get no secrets, and a missing key is a run error, so they run without LLM checks. The default
-  # nv_build model, nemotron-3.5-lightning-30b-a3b, truncates its replies and leaves SkillSpector incomplete.
-  skill-evaluator:
+  # NVIDIA SkillEvaluator Tier 1: schema, security, PII, license, Unicode, quality score, script lint and harness
+  # checks. Pins come from its 1.4.0 release bundle (ci/bundles/1.4.0/skill-checks.yml). Both jobs use scan-mode
+  # auto: a PR scans only the skills it changes (any file under a skill's folder; a PR that changes CI setup scans
+  # every skill), and a push scans every skill. Both apply the reviewed SkillSpector baselines in .skillevaluator/,
+  # read from the PR's target branch. Findings go to the run summary and the skill-evaluator-* artifacts.
+
+  # Quality gate: static checks only, so the verdict is deterministic. Strict on PRs: a failing changed skill fails
+  # this check. Advisory on pushes. Zero changed skills passes.
+  skill-gate:
     uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@4ed3aecd24d368b74e9e9ea21fac08a104723667
     with:
       image: ghcr.io/nvidia/skillevaluator-tier1@sha256:8302f0d2674759782bc8f59ed78ce4a1ba3de1c4bd01e3c1c17025780f92d674
       paths: plugins
-      scan-mode: all
+      scan-mode: auto
+      enforcement-mode: ${{ github.event_name == 'pull_request' && 'strict' || 'advisory' }}
+      min-score: 70
+      llm: false
+      security-baselines: true
+      artifact-name: skill-evaluator-gate
+
+  # LLM report, advisory: SkillSpector LLM security, verification and the rubric vary between runs, so they report
+  # and never gate. An incomplete scan or a scanner error still fails this job; that is NVIDIA's design. They call
+  # NVIDIA's API with the NVIDIA_API_KEY repo secret. Fork PRs get no secrets, and a missing key is a run error, so
+  # they skip LLM checks. The default nv_build model, nemotron-3.5-lightning-30b-a3b, truncates its replies and
+  # leaves SkillSpector incomplete.
+  skill-llm-report:
+    uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@4ed3aecd24d368b74e9e9ea21fac08a104723667
+    with:
+      image: ghcr.io/nvidia/skillevaluator-tier1@sha256:8302f0d2674759782bc8f59ed78ce4a1ba3de1c4bd01e3c1c17025780f92d674
+      paths: plugins
+      scan-mode: auto
       enforcement-mode: advisory
       min-score: 70
       llm: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
       llm-provider: nv_build
       llm-model: nvidia/nemotron-3-ultra-550b-a55b
+      security-baselines: true
+      artifact-name: skill-evaluator-llm
     secrets:
       LLM_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
