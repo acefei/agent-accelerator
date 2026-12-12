@@ -1,0 +1,11 @@
+# Reviewed SkillSpector exception for git-commit. Regenerate and review it when SkillSpector or the flagged line
+# changes: skillspector baseline plugins/accelerator-dev/skills/git-commit --no-llm
+version: 2
+scanner_version: 2.13.7
+rules: []
+fingerprints:
+- hash: sha256:5d8fe31b80770244fb7a519593f9a789f687c419f6b06d2390896afc2b71d331
+  rule_id: TM1
+  file: SKILL.md
+  reason: >-
+    False positive. The line names --no-verify only to forbid it unless the user asks; the skill never passes it.

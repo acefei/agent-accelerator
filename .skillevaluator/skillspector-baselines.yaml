@@ -1,0 +1,6 @@
+# Reviewed SkillSpector exceptions for the SkillEvaluator gate (security-baselines: true in validate.yml).
+# CI reads this file and the baselines from the PR's target branch, so a change here applies only after it merges.
+version: 1
+baselines:
+  plugins/accelerator-core/skills/secrets-cli: .skillevaluator/baselines/secrets-cli.yaml
+  plugins/accelerator-dev/skills/git-commit: .skillevaluator/baselines/git-commit.yaml

@@ -37,6 +37,9 @@ agent-accelerator/
 │   └── validate.yml                # CI: skills-ref spec check, claude plugin validate, SkillEvaluator
 ├── .claude-plugin/
 │   └── marketplace.json            # marketplace manifest (lists plugins)
+├── .skillevaluator/
+│   ├── skillspector-baselines.yaml # maps a skill to its reviewed SkillSpector baseline
+│   └── baselines/                  # one baseline per skill: suppressed false positives, with reasons
 └── plugins/
     ├── accelerator-core/           # core skills plugin
     │   ├── .claude-plugin/plugin.json
