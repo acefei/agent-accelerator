@@ -98,22 +98,36 @@ claude plugin validate plugins/<your-plugin>/.claude-plugin/plugin.json
 bash -n plugins/<your-plugin>/scripts/*.sh
 python3 -m py_compile plugins/<your-plugin>/scripts/*.py
 
-# NVIDIA SkillEvaluator Tier 1 checks for one skill (Python 3.12+)
+# NVIDIA SkillEvaluator Tier 1 checks for one skill, as the CI gate runs them (Python 3.12+).
 uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --no-llm
 
-# The same with the LLM checks CI runs, using an NVIDIA API key
+# The same with the LLM checks CI reports, using an NVIDIA API key
 NVIDIA_API_KEY=... SKILL_EVAL_LLM_PROVIDER=nv_build SKILL_EVAL_LLM_MODEL=nvidia/nemotron-3-ultra-550b-a55b \
   uvx --from 'skillevaluator[llm]==1.4.0' skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --llm
 ```
 
-CI runs SkillEvaluator Tier 1 on every skill in advisory mode: findings appear in the run summary and the
-`skill-evaluator-tier1-*` artifact but do not fail the run. An incomplete scan still fails it. Pushes and PRs
-from this repository add LLM checks (SkillSpector LLM security, verification and a rubric) through NVIDIA's API,
-with the `NVIDIA_API_KEY` repo secret and `nemotron-3-ultra-550b-a55b`; PRs from forks get no secrets and run
-without them. SkillEvaluator's default NVIDIA model, `nemotron-3.5-lightning-30b-a3b`, truncates its replies and
-leaves the scan incomplete, so keep the override. SkillSpector
-cannot finish a skill whose code builds a command at run time, such as `eval "$(...)"`, so prefer a fixed
-command. Local results can differ from CI, which uses the pinned image with every scanner installed.
+CI runs SkillEvaluator Tier 1 in two jobs. Each scans only the skills a PR changes (any file under a skill's
+folder); a push to `main` or a manual run (Actions, `validate`, Run workflow) scans every skill. A PR that changes
+only CI files scans no skill, so a new SkillEvaluator pin is first exercised on all skills by the push to `main`.
+
+- `skill-gate` is the quality gate. It runs static checks only, so its verdict is the same on every run. On a PR,
+  any failing changed skill fails the check. On a push it only reports.
+- `skill-llm-report` adds LLM checks (SkillSpector LLM security, verification and a rubric) through NVIDIA's API,
+  with the `NVIDIA_API_KEY` repo secret and `nemotron-3-ultra-550b-a55b`. Their scores vary between runs, so this
+  job only reports, in the run summary and the `skill-evaluator-llm-*` artifact. PRs from forks get no secrets and
+  run without them. SkillEvaluator's default NVIDIA model, `nemotron-3.5-lightning-30b-a3b`, truncates its
+  replies and leaves the scan incomplete, so keep the override.
+  NVIDIA's free tier answers HTTP 429 once the key's quota is spent, and a 429 fails the job. To spend less, the
+  job runs on PRs and manual runs only, not on a push to `main`; one run at a time across the repo; and one skill
+  at a time. For an LLM pass over every skill, run the workflow by hand.
+
+An incomplete scan fails either job. SkillSpector cannot finish a skill whose code builds a command at run time,
+such as `eval "$(...)"`, so prefer a fixed command. Local results can differ from CI, which uses the pinned image
+with every scanner installed.
+
+A SkillSpector finding on a line that only forbids or documents an action is still a finding. Reword the line
+until the static scan passes; do not work around the gate. For example, write "never skip hooks" instead of
+naming `--no-verify`, and name a credential file's directory instead of the file.
 
 Then install locally and exercise the plugin:
 

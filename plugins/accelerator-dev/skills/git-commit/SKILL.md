@@ -47,6 +47,36 @@ Done when the message has type, colon, space, description, and a blank line betw
 
 ## 4. Commit
 
-Multi-line message: `git commit -F - <<'EOF'`, the message, `EOF`. One line: `git commit -m '<type>: <description>'`. Hook failure: fix the cause and commit again. Bypass flags such as `--no-verify` only when the user asks.
+Multi-line message: `git commit -F - <<'EOF'`, the message, `EOF`. One line: `git commit -m '<type>: <description>'`. Hook failure: fix the cause and commit again. Never skip hooks unless the user asks.
 
 Done when `git log -1 --format=%B` prints the message exactly as written and `git status --short` shows only files you meant to leave out.
+
+## Examples
+
+A feature with a scope:
+
+```
+feat(parser): accept trailing commas in arrays
+```
+
+A fix with a body and a reference the user gave:
+
+```
+fix(auth): refresh the token before it expires
+
+Requests failed with 401 for up to a minute after each expiry, because the
+client refreshed only after the server rejected the old token. Refresh 60
+seconds early instead.
+
+Refs: #482
+```
+
+A breaking change:
+
+```
+feat(api)!: drop the v1 endpoints
+
+BREAKING CHANGE: /v1/* now returns 404. Move clients to /v2.
+```
+
+Not `Fixed bug.`: no type, past tense, trailing period, and it does not say what changed.

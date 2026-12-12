@@ -60,6 +60,9 @@ Creation failed? Stop. Report the error. Do not edit the original checkout unles
 
 ## 2. Setup
 
+Install the project's dependencies in the new worktree, so the baseline tests in step 3 can run there. Run only
+the lines whose file exists.
+
 ```bash
 [ -f package.json ] && npm install
 [ -f Cargo.toml ] && cargo build
@@ -99,3 +102,14 @@ Dirty worktree? Do not remove. Ask the user. Stale worktrees from other tasks? R
 - Dirty baseline makes later failures ambiguous. Test first.
 - No `package.json` or `Cargo.toml`? Skip install.
 - Finish only what you created.
+
+## Example
+
+Task: "add retry with backoff, and keep my checkout clean". The user's `AGENTS.md` puts worktrees in `~/wt/shop`.
+
+- Detect: `GIT_DIR` equals `GIT_COMMON`, so this is a normal repo. The user asked for isolation: consent given.
+- Create: `path=~/wt/shop/retry-backoff`, `BRANCH_NAME=feat/retry-backoff`. Outside the repo, so no ignore check.
+  `git worktree add "$path" -b "$BRANCH_NAME" && cd "$path"`.
+- Setup: only `package.json` exists, so `npm install`.
+- Baseline: `npm test` passes. Report `Worktree ready at ~/wt/shop/retry-backoff`.
+- Finish, after the merge: the worktree is clean, so remove it and its branch.

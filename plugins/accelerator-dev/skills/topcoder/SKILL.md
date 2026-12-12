@@ -85,3 +85,26 @@ Applies after the sections your task needs (see the table).
 - Code you move or merge keeps its validation and error handling.
 - A shortcut with a known limit gets a one-line comment: `shortcut: <the limit>, <when to upgrade>`.
 - Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything the user asked for.
+
+## If a step fails
+
+| Symptom | Do |
+|---------|----|
+| A hand-worked sample disagrees with the spec | You misread the spec. Reread it before you code. |
+| Fast path and oracle disagree | Print the seed, shrink the input to the smallest failing case, debug that case. |
+| Measured time is over budget | Profile and fix the hot spot. Still over? Back to section 2: change the algorithm, not constants. |
+| A bound is missing and nobody can answer | Assume a number. State it in the reply and in a code comment. |
+| Tests fail before your change | Report them as the baseline. Do not fix unrelated failures silently. |
+
+## Example
+
+Task: "`dedupe_events()` takes minutes on the nightly export." A bug fix on large input, so sections 1-8 apply.
+
+1. Pin: up to 2,000,000 events with `id` and `ts`; keep the first event per `id`, in input order; 10 s limit.
+2. Budget: N = 2,000,000 allows O(n log n). The current code scans a list of kept IDs per event: O(n^2).
+3. Edges: empty, one event, all one `id`, all distinct, same `id` with equal `ts`.
+4. Oracle: the current O(n^2) function, moved into the test. Fast path: one pass with a set of seen IDs.
+5. Invariant: the output holds the first event of every `id` seen so far, in input order.
+6. Measure at 2,000,000 generated events, before and after, and record both times.
+7. Close out: O(n) time and space, largest N verified 2,000,000. Not verified: events with no `id`.
+8. Smallest change: replace the function body. Callers and its signature stay the same.
