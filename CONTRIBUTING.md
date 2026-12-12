@@ -100,10 +100,18 @@ python3 -m py_compile plugins/<your-plugin>/scripts/*.py
 
 # NVIDIA SkillEvaluator Tier 1 checks for one skill (Python 3.12+)
 uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --no-llm
+
+# The same with the LLM checks CI runs, using an NVIDIA API key
+NVIDIA_API_KEY=... SKILL_EVAL_LLM_PROVIDER=nv_build SKILL_EVAL_LLM_MODEL=nvidia/nemotron-3-ultra-550b-a55b \
+  uvx --from 'skillevaluator[llm]==1.4.0' skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --llm
 ```
 
 CI runs SkillEvaluator Tier 1 on every skill in advisory mode: findings appear in the run summary and the
-`skill-evaluator-tier1-*` artifact but do not fail the run. An incomplete scan still fails it. SkillSpector
+`skill-evaluator-tier1-*` artifact but do not fail the run. An incomplete scan still fails it. Pushes and PRs
+from this repository add LLM checks (SkillSpector LLM security, verification and a rubric) through NVIDIA's API,
+with the `NVIDIA_API_KEY` repo secret and `nemotron-3-ultra-550b-a55b`; PRs from forks get no secrets and run
+without them. SkillEvaluator's default NVIDIA model, `nemotron-3.5-lightning-30b-a3b`, truncates its replies and
+leaves the scan incomplete, so keep the override. SkillSpector
 cannot finish a skill whose code builds a command at run time, such as `eval "$(...)"`, so prefer a fixed
 command. Local results can differ from CI, which uses the pinned image with every scanner installed.
 

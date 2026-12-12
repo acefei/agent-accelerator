@@ -32,9 +32,12 @@ jobs:
           claude plugin validate .
 
   # NVIDIA SkillEvaluator Tier 1 on every skill under plugins/: schema, security, PII, license, Unicode,
-  # quality score, script lint and harness checks, without a model key. Pins come from its 1.4.0 release bundle
+  # quality score, script lint and harness checks. Pins come from its 1.4.0 release bundle
   # (ci/bundles/1.4.0/skill-checks.yml). Advisory: findings go to the run summary and the
   # skill-evaluator-tier1-* artifact, and do not fail the run. An incomplete scan or a scanner error still fails it.
+  # LLM checks (SkillSpector LLM security, verification, rubric) call NVIDIA's API with the NVIDIA_API_KEY repo
+  # secret. Fork PRs get no secrets, and a missing key is a run error, so they run without LLM checks. The default
+  # nv_build model, nemotron-3.5-lightning-30b-a3b, truncates its replies and leaves SkillSpector incomplete.
   skill-evaluator:
     uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@4ed3aecd24d368b74e9e9ea21fac08a104723667
     with:
@@ -43,4 +46,8 @@ jobs:
       scan-mode: all
       enforcement-mode: advisory
       min-score: 70
-      llm: false
+      llm: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+      llm-provider: nv_build
+      llm-model: nvidia/nemotron-3-ultra-550b-a55b
+    secrets:
+      LLM_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
