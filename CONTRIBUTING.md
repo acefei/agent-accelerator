@@ -107,8 +107,8 @@ NVIDIA_API_KEY=... SKILL_EVAL_LLM_PROVIDER=nv_build SKILL_EVAL_LLM_MODEL=nvidia/
 ```
 
 CI runs SkillEvaluator Tier 1 in two jobs. Each scans only the skills a PR changes (any file under a skill's
-folder); a push to `main` scans every skill. A PR that changes only CI files scans no skill, so a new
-SkillEvaluator pin is first exercised on all skills by the push to `main`.
+folder); a push to `main` or a manual run (Actions, `validate`, Run workflow) scans every skill. A PR that changes
+only CI files scans no skill, so a new SkillEvaluator pin is first exercised on all skills by the push to `main`.
 
 - `skill-gate` is the quality gate. It runs static checks only, so its verdict is the same on every run. On a PR,
   any failing changed skill fails the check. On a push it only reports.
@@ -117,6 +117,9 @@ SkillEvaluator pin is first exercised on all skills by the push to `main`.
   job only reports, in the run summary and the `skill-evaluator-llm-*` artifact. PRs from forks get no secrets and
   run without them. SkillEvaluator's default NVIDIA model, `nemotron-3.5-lightning-30b-a3b`, truncates its
   replies and leaves the scan incomplete, so keep the override.
+  NVIDIA's free tier answers HTTP 429 once the key's quota is spent, and a 429 fails the job. To spend less, the
+  job runs on PRs and manual runs only, not on a push to `main`; one run at a time across the repo; and one skill
+  at a time. For an LLM pass over every skill, run the workflow by hand.
 
 An incomplete scan fails either job. SkillSpector cannot finish a skill whose code builds a command at run time,
 such as `eval "$(...)"`, so prefer a fixed command. Local results can differ from CI, which uses the pinned image
