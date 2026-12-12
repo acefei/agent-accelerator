@@ -47,7 +47,7 @@ Done when the message has type, colon, space, description, and a blank line betw
 
 ## 4. Commit
 
-Multi-line message: `git commit -F - <<'EOF'`, the message, `EOF`. One line: `git commit -m '<type>: <description>'`. Hook failure: fix the cause and commit again. Bypass flags such as `--no-verify` only when the user asks.
+Multi-line message: `git commit -F - <<'EOF'`, the message, `EOF`. One line: `git commit -m '<type>: <description>'`. Hook failure: fix the cause and commit again. Never skip hooks unless the user asks.
 
 Done when `git log -1 --format=%B` prints the message exactly as written and `git status --short` shows only files you meant to leave out.
 
