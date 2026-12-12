@@ -10,6 +10,9 @@ manual for the installed version, so take every command from there.
 
 ## 1. Detect
 
+This block only reads two variables to pick the product. The commands that create or control anything come from
+that product's manual.
+
 ```bash
 printf 'HERDR_ENV=%s HC_TERMINAL_ID=%s\n' "${HERDR_ENV:-}" "${HC_TERMINAL_ID:-}"
 ```
@@ -48,3 +51,16 @@ not a pane.
 - Done means observed: read the new terminal's state (`hc get`, `hc read`, `herdr agent get`) before reporting it
   running.
 - Close only what you created. The server, the core and the app keep running.
+
+## 5. Example
+
+The user, in a Herdr desktop app terminal: "open a tab next to this one and start claude in it".
+
+1. Detect prints `HERDR_ENV= HC_TERMINAL_ID=<id>`: the desktop app.
+2. Read `herdr-app --skill` and `hc --skill` in full.
+3. Take the new-tab and start-agent commands from those manuals, with `$HC_TERMINAL_ID` as your address.
+4. `hc get` on the new terminal shows a "trust this folder" dialog. Report it and wait.
+5. After the user answers, `hc read` shows the agent at its prompt. Report it running.
+
+From a tmux pane instead, neither variable is set. Only `herdr status` reports a running server, so say "herdr TUI",
+read `herdr --skill`, and continue from step 3 with its commands.

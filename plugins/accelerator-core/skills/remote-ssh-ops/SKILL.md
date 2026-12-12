@@ -55,3 +55,13 @@ EOF
 The guard refuses a concurrent change or a bad pull (it narrows the race, no lock). `mv` is atomic, keeps mode and owner (a file you cannot `chown` is not replaced) and drops hard links, ACLs and xattrs: edit those in place.
 
 A caller's SSH wrapper sets connection details, never exceptions to Never.
+
+## 4. Verify and report
+After every mutating call, check the result read-only before you call it done: the service state, the file's new line, the log. Report host, command, exit code, what you checked and any backup path. Guard exit 3, 4 or 5: nothing was replaced; report the code and its cause, and pull again only after the user agrees.
+
+## Example
+"Set `log_level: debug` in `/home/deploy/app/config.yaml` on `build2`, then restart the app's user service."
+1. `"${SSH[@]}" -- build2 true` succeeds. `ssh -G build2` shows no `proxycommand`, `proxyjump` or `localcommand`.
+2. Section 3: pull the file, change the one line, show the diff, get a yes, push. The guard prints `backup: ...bak`.
+3. Name the command, `systemctl --user restart app` on `build2`, and run it with section 2.
+4. Verify: `systemctl --user is-active app` prints `active`, and `grep -n log_level` on the file shows `debug`. Report both, the exit codes and the backup path.
