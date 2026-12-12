@@ -56,7 +56,8 @@ jobs:
   # and never gate. An incomplete scan or a scanner error still fails this job; that is NVIDIA's design. They call
   # NVIDIA's API with the NVIDIA_API_KEY repo secret. Fork PRs get no secrets, and a missing key is a run error, so
   # they skip LLM checks. The default nv_build model, nemotron-3.5-lightning-30b-a3b, truncates its replies and
-  # leaves SkillSpector incomplete.
+  # leaves SkillSpector incomplete. One worker, not the default 4: parallel skills hit NVIDIA's rate limit
+  # (HTTP 429), which is a scanner error.
   skill-llm-report:
     uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@4ed3aecd24d368b74e9e9ea21fac08a104723667
     with:
@@ -68,6 +69,7 @@ jobs:
       llm: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
       llm-provider: nv_build
       llm-model: nvidia/nemotron-3-ultra-550b-a55b
+      scan-workers: 1
       security-baselines: true
       artifact-name: skill-evaluator-llm
     secrets:
