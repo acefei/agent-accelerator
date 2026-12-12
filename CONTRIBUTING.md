@@ -99,7 +99,6 @@ bash -n plugins/<your-plugin>/scripts/*.sh
 python3 -m py_compile plugins/<your-plugin>/scripts/*.py
 
 # NVIDIA SkillEvaluator Tier 1 checks for one skill, as the CI gate runs them (Python 3.12+).
-# For a skill listed in .skillevaluator/skillspector-baselines.yaml, add --skillspector-baseline <its baseline>.
 uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --no-llm
 
 # The same with the LLM checks CI reports, using an NVIDIA API key
@@ -123,11 +122,9 @@ An incomplete scan fails either job. SkillSpector cannot finish a skill whose co
 such as `eval "$(...)"`, so prefer a fixed command. Local results can differ from CI, which uses the pinned image
 with every scanner installed.
 
-A SkillSpector false positive goes in a reviewed baseline, not around the gate. Generate it with
-`skillspector baseline <skill> --no-llm -o .skillevaluator/baselines/<skill>.yaml`. Keep only the reviewed
-fingerprints, write a reason for each, and map the skill in `.skillevaluator/skillspector-baselines.yaml`. CI
-reads these files from the PR's target branch, so merge the baseline in its own PR first. A fingerprint covers
-the flagged line and nearby lines: editing them, or a new SkillSpector version, needs a new baseline.
+A SkillSpector finding on a line that only forbids or documents an action is still a finding. Reword the line
+until the static scan passes; do not work around the gate. For example, write "never skip hooks" instead of
+naming `--no-verify`, and name a credential file's directory instead of the file.
 
 Then install locally and exercise the plugin:
 

@@ -34,9 +34,8 @@ jobs:
   # NVIDIA SkillEvaluator Tier 1: schema, security, PII, license, Unicode, quality score, script lint and harness
   # checks. Pins come from its 1.4.0 release bundle (ci/bundles/1.4.0/skill-checks.yml). Both jobs use scan-mode
   # auto: a PR scans only the skills it changes (any file under a skill's folder), and a push scans every skill.
-  # A PR that changes only this file scans no skill; the push to main after it does. Both apply the reviewed
-  # SkillSpector baselines in .skillevaluator/, read from the PR's target branch. Findings go to the run summary
-  # and the skill-evaluator-* artifacts.
+  # A PR that changes only this file scans no skill; the push to main after it does. Findings go to the run
+  # summary and the skill-evaluator-* artifacts.
 
   # Quality gate: static checks only, so the verdict is deterministic. Strict on PRs: a failing changed skill fails
   # this check. Advisory on pushes. Zero changed skills passes.
@@ -49,7 +48,6 @@ jobs:
       enforcement-mode: ${{ github.event_name == 'pull_request' && 'strict' || 'advisory' }}
       min-score: 70
       llm: false
-      security-baselines: true
       artifact-name: skill-evaluator-gate
 
   # LLM report, advisory: SkillSpector LLM security, verification and the rubric vary between runs, so they report
@@ -70,7 +68,6 @@ jobs:
       llm-provider: nv_build
       llm-model: nvidia/nemotron-3-ultra-550b-a55b
       scan-workers: 1
-      security-baselines: true
       artifact-name: skill-evaluator-llm
     secrets:
       LLM_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
