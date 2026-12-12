@@ -107,8 +107,9 @@ NVIDIA_API_KEY=... SKILL_EVAL_LLM_PROVIDER=nv_build SKILL_EVAL_LLM_MODEL=nvidia/
   uvx --from 'skillevaluator[llm]==1.4.0' skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --llm
 ```
 
-CI runs SkillEvaluator Tier 1 in two jobs. Each scans the skills a PR changes (a PR that changes CI setup scans
-every skill); a push to `main` scans every skill.
+CI runs SkillEvaluator Tier 1 in two jobs. Each scans only the skills a PR changes (any file under a skill's
+folder); a push to `main` scans every skill. A PR that changes only CI files scans no skill, so a new
+SkillEvaluator pin is first exercised on all skills by the push to `main`.
 
 - `skill-gate` is the quality gate. It runs static checks only, so its verdict is the same on every run. On a PR,
   any failing changed skill fails the check. On a push it only reports.
