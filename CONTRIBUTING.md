@@ -128,7 +128,7 @@ with every scanner installed.
 ### Live skill activation (manual)
 
 Tier 1's Harness Check verifies that an agent can load a skill; it does not run an agent. To test activation and
-behavior, use **Actions → skill activation → Run workflow** and select one of the five skills in the input. The
+behavior, use **Actions → skill activation → Run workflow** and select a skill from the input. The
 Tier 3 job runs the selected skill's one reviewed case with and without that skill, using OpenCode on NVIDIA
 Build in Docker, one attempt, and one skill per run. The report shows whether the skill activated. It is advisory
 and never blocks a PR. Runs share a concurrency group with `skill-llm-report`, so the NVIDIA API jobs do not
