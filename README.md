@@ -34,18 +34,17 @@ Or use the `/plugin` command from inside Claude Code.
 ```
 agent-accelerator/
 ├── .github/workflows/
-│   ├── validate.yml                # CI: skills-ref, plugin validate, SkillEvaluator gate + LLM report
-│   └── skill-activation.yml         # Manual Tier 3 live-agent evaluation
+│   └── validate.yml                # CI: skills-ref spec check, claude plugin validate, SkillEvaluator
 ├── .claude-plugin/
 │   └── marketplace.json            # marketplace manifest (lists plugins)
 └── plugins/
     ├── accelerator-core/           # core skills plugin
     │   ├── .claude-plugin/plugin.json
-    │   ├── skills/                 # one dir per skill, with SKILL.md and optional evals/
+    │   ├── skills/                 # one dir per skill, each with SKILL.md
     │   └── README.md
     └── accelerator-dev/            # developer workflow skills
         ├── .claude-plugin/plugin.json
-        ├── skills/                 # one dir per skill, with SKILL.md and optional evals/
+        ├── skills/                 # one dir per skill, each with SKILL.md
         ├── LICENSE                 # upstream MIT notice (obra/superpowers)
         └── README.md
 ```
