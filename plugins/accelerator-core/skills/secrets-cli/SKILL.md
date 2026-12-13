@@ -81,10 +81,10 @@ Say it is missing and let the user install it. Do not fall back to plaintext.
 
 | | |
 |---|---|
-| Store | `$SECRETS_FILE`, default `~/.config/mise/secrets.json` — encrypted, safe to commit |
+| Store | `$SECRETS_FILE`, default in `~/.config/mise/` — encrypted, safe to commit |
 | Key | `$SOPS_AGE_KEY_FILE`, default `~/.config/mise/age.txt` — **never** commit or print |
 | Commands | `init`, `list`, `get`, `set`, `delete`, `search`, `export`, `exec` |
 
 **Guardrails:** never print, log or write a secret value; never pass one as a command-line
-argument; never read the age key; and never commit either file without checking which one
-you have.
+argument; never read the age key; and before you commit either file, confirm which one it
+is.

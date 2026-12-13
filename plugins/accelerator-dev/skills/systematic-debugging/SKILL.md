@@ -60,3 +60,20 @@ No root cause yet? State unknowns. Hand off the timeline, artifacts, tested hypo
 - **Hang:** separate CPU spin from blocking; compare vCPU and pCPU, run queues, and I/O waits.
 - **Performance:** baseline first; check CPU ready or steal, NUMA, memory pressure, ballooning or swap, I/O latency, packet drops, and host contention.
 - **Intermittent:** capture continuously with bounded retention. One clean run proves nothing.
+
+## Example
+
+Windows Server guests on two of twelve Xen hosts bugcheck `0x133` (DPC_WATCHDOG_VIOLATION) since Tuesday.
+
+1. Scope: guest crash, two hosts, every affected guest runs on them. Save the memory dumps, then ask for impact and
+   a change window.
+2. Timeline: both hosts took a firmware update Monday night. First bugcheck Tuesday 02:14 UTC. No guest patch since.
+3. Evidence: `xl dmesg` shows no hypervisor errors. The dump's stack ends in the PV storage driver, waiting on I/O.
+   The healthy hosts still run the old firmware.
+4. Hypothesis: "The new firmware raises storage latency, so the guest's storage DPC outlives the watchdog."
+   Falsify it read-only: compare host I/O latency, affected against healthy, under the same load.
+5. Latency is ten times higher on the affected hosts. With approval and a stated rollback, revert the firmware on
+   one host and keep the other as control. 72 hours later the reverted host is clean and the control still
+   crashes. Report the timeline and evidence, and open a vendor case for the firmware.
+
+The storage driver at the top of the stack was a symptom here, not the cause.

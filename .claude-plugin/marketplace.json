@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Agent Accelerator — a Claude Code plugin marketplace",
-    "version": "2.2.1"
+    "version": "2.2.2"
   },
   "plugins": [
     {
@@ -17,7 +17,7 @@
       "author": { "name": "Fei Su" },
       "category": "productivity",
       "license": "MIT",
-      "version": "1.3.1"
+      "version": "1.3.2"
     },
     {
       "name": "accelerator-dev",
@@ -26,7 +26,7 @@
       "author": { "name": "Fei Su" },
       "category": "development",
       "license": "MIT",
-      "version": "0.4.0"
+      "version": "0.4.1"
     }
   ]
 }

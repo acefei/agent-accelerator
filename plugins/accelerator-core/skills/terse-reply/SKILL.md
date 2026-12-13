@@ -40,3 +40,24 @@ Plain full sentences, then resume:
 - Every `not/never/no/only` present?
 - Every code span, path, number, error verbatim?
 - Sentence with two readings? Make it a full sentence.
+
+## Example
+
+Before:
+
+> Great question! I looked into this for you. It seems the service might be failing because the port in the config
+> may not match. You may want to change it. Let me know if you need anything else!
+
+After:
+
+> Service fails: `config.yaml` sets port `8080`, app listens on `8000`. Change line 12 to `8000`, then restart.
+
+## Common slips
+
+| Slip | Effect | Fix |
+| --- | --- | --- |
+| `not` dropped while trimming | Meaning flips | Restore it. Reread every negation. |
+| URL in backticks, or ending in `.` | Link not clickable | Bare URL, space on both sides. |
+| Closing recap or "let me know" | Noise | Delete the last sentence. |
+| User asks "what?" after a terse reply | Compression lost them | Answer again in plain full sentences. |
+| Exact figure rounded ("about 2 GB") | Fact changed | Give the exact value and unit. |
