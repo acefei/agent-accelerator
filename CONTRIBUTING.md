@@ -98,45 +98,42 @@ claude plugin validate plugins/<your-plugin>/.claude-plugin/plugin.json
 bash -n plugins/<your-plugin>/scripts/*.sh
 python3 -m py_compile plugins/<your-plugin>/scripts/*.py
 
-# Validate a Tier 3 dataset without calling a model (Python 3.12+)
-uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator tier3 validate plugins/<your-plugin>/skills/<skill> --strict
+# Run native Tier 1 + Tier 3 validation (Python 3.12+, Docker, and a configured model provider)
+uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator validate plugins/<your-plugin>/skills/<skill> \
+  --tiers 1,3 --autopilot --block-on-agent-eval --n-attempts 1 --n-concurrent 1 --max-cases 1
 
-# Check CI selection and result handling without NVIDIA requests
-python3 -m unittest discover -s .github/scripts -p 'test_*.py'
-actionlint .github/workflows/skill-activation.yml
+# Lint the workflow without NVIDIA requests
+actionlint .github/workflows/validate.yml
 ```
 
-### Automatic Tier 3 tests
+### Automatic skill validation
 
-There is one GitHub Actions workflow: `skill activation`. It runs on PRs touching
-`plugins/*/skills/**`, with no manual, scheduled, or push-to-main trigger. It tests only changed skills in
-the selected set: `herdr-router`, `remote-ssh-ops`, `secrets-cli`, `terse-reply`, and `topcoder`.
-Unselected skills and PRs with no selected skill changes make no NVIDIA requests. Fork PRs are skipped because
-they do not receive the repository's API key.
+The single `skill validation` workflow runs on PRs touching `plugins/*/skills/**`, with no manual, scheduled,
+or push-to-main trigger. It tests only changed skills in the selected set: `herdr-router`, `remote-ssh-ops`,
+`secrets-cli`, `terse-reply`, and `topcoder`. Unselected changes make no NVIDIA requests. Fork PRs are skipped
+because they do not receive the repository's API key.
 
-Selection uses the PR merge-base diff, including changes to nested references and evaluation files. Deleted
-skills are skipped; deleting a file inside a surviving selected skill still tests that skill. Each subsequent
-PR update can rerun its affected skills. Merging the PR does not spend requests again.
+Selection uses the PR merge-base diff, including nested files. Deleted skills are skipped; deleting a file
+inside a surviving selected skill still tests it. Subsequent PR updates can rerun the affected skills, but
+merging does not run them again.
 
-SkillEvaluator 1.4.0 runs one positive smoke case and one attempt per arm, with and without the skill, using
-OpenCode in isolated Docker containers and NVIDIA Build's `nvidia/nemotron-3-ultra-550b-a55b`. Skills run
-sequentially, and a shared concurrency group prevents overlapping workflow runs in this repository. Other
-repositories sharing `NVIDIA_API_KEY` can still consume its quota.
+Each skill uses SkillEvaluator 1.4.0's native `validate --tiers 1,3 --autopilot` command. Tier 1 runs the
+default static checks and provisions its managed scanners on first use. Tier 2 is excluded. Autopilot reuses
+existing evaluation data unchanged or creates one starter case when missing; hand-written `evals.json` files
+are not required. Generated starters need review before treating their results as a representative benchmark.
 
-The job fails on invalid datasets, execution or judge errors, a skill that did not activate, or a failed
-with-skill task. The baseline must complete but is allowed to fail its task. A failure does not stop the
-remaining selected skills. The job summary and `skill-activation-*` artifact retain each result, including
-the HTML report and agent trajectories.
+Tier 3 runs at most one case and one attempt per arm, with and without the skill, using OpenCode in Docker.
+`SKILL_EVAL_LLM_MODEL` pins generation and judging to NVIDIA Build's `nvidia/nemotron-3-ultra-550b-a55b`;
+the agent model is pinned explicitly too. Skills run sequentially with shared repository concurrency and
+no wrapper retries. Other repositories sharing `NVIDIA_API_KEY` can still consume its quota.
 
-The first case in each skill's `evals/evals.json` is the smoke case. These one-case tests confirm a narrow
-activation/behavior example; they do not establish broad quality or false-trigger rates. Keep the prompts
-and assertions about user-visible outcomes, and put the target skill in `expected_skill` instead of grading
-skill loading as a task assertion. The SSH and credential cases use captured examples, not real hosts or
-credentials.
+The native exit status gates CI, with `--block-on-agent-eval` making Tier 3 blocking rather than advisory.
+A failure does not stop validation of the remaining selected skills. Native HTML/JSON reports, Tier 3
+trajectories, dataset snapshots, and improvement advice are retained in the `skill-validation-*` artifact.
+The job summary lists each skill's result. No custom Python runner or result parser is used.
 
-To cover another owned skill, add its path to `SELECTED_SKILLS` in `.github/scripts/tier3.py`, add a reviewed
-`evals/evals.json`, and update the plugin README. CI intentionally runs no Tier 1, Tier 2, schema, or plugin
-validation jobs; keep the local checks above before opening a PR.
+To cover another owned skill, add its path to the workflow's skill list and update the plugin README.
+Plugin marketplace validation remains a local check.
 
 Then install locally and exercise the plugin:
 

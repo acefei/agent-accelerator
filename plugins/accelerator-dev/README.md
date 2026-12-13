@@ -33,7 +33,7 @@ accelerator-dev/
 │   ├── requesting-code-review/SKILL.md
 │   ├── requesting-code-review/code-reviewer.md
 │   ├── systematic-debugging/SKILL.md
-│   ├── topcoder/            # SKILL.md, evals/evals.json
+│   ├── topcoder/SKILL.md
 │   └── using-git-worktrees/SKILL.md
 ├── LICENSE
 └── README.md
@@ -41,10 +41,10 @@ accelerator-dev/
 
 ## Tests
 
-`topcoder` has a reviewed Tier 3 smoke case in `evals/evals.json`. A PR change inside its directory automatically
-tests it with OpenCode on NVIDIA Build, with and without its guidance. The other developer skills are outside
-the selected CI test set. There is no manual action. See
-[the contribution guide](../../CONTRIBUTING.md#automatic-tier-3-tests) for details.
+A PR change inside `topcoder` runs native SkillEvaluator Tier 1 + Tier 3 validation. Autopilot creates a
+starter case when none exists; no committed `evals.json` is required. The other developer skills are outside
+the selected CI test set. There is no manual trigger. See
+[the contribution guide](../../CONTRIBUTING.md#automatic-skill-validation) for details.
 
 ## Attribution
 

@@ -1,0 +1,83 @@
+name: skill validation
+
+on:
+  pull_request:
+    paths:
+      - 'plugins/*/skills/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-evaluator-nvidia-api
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      SKILL_EVAL_LLM_PROVIDER: nv_build
+      SKILL_EVAL_LLM_MODEL: nvidia/nemotron-3-ultra-550b-a55b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: false
+
+      - name: Validate changed owned skills
+        id: validation
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          failed=0
+          selected=false
+          for skill in \
+            plugins/accelerator-core/skills/herdr-router \
+            plugins/accelerator-core/skills/remote-ssh-ops \
+            plugins/accelerator-core/skills/secrets-cli \
+            plugins/accelerator-core/skills/terse-reply \
+            plugins/accelerator-dev/skills/topcoder; do
+            [[ -f "$skill/SKILL.md" ]] || continue
+            changes=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" -- "$skill/")
+            [[ -n "$changes" ]] || continue
+            selected=true
+            echo 'selected=true' >> "$GITHUB_OUTPUT"
+            name=${skill##*/}
+            echo "::group::$name"
+            result=PASS
+            uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator validate "$skill" \
+              --tiers 1,3 --autopilot --block-on-agent-eval \
+              --agents opencode --env-mode docker \
+              --n-attempts 1 --n-concurrent 1 --max-cases 1 \
+              --agent-model opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b \
+              --evaluated-source-repository "$GITHUB_REPOSITORY" \
+              --evaluated-source-revision "$HEAD_SHA" \
+              --results-dir "$RUNNER_TEMP/skill-validation/tier3" \
+              --output-dir "$RUNNER_TEMP/skill-validation/reports/$name" \
+              --report cli,json,html,github || { result=FAIL; failed=1; }
+            echo '::endgroup::'
+            printf -- '- %s: **%s**\n' "$name" "$result" >> "$GITHUB_STEP_SUMMARY"
+          done
+          if [[ "$selected" == false ]]; then
+            echo 'No selected skills changed; no NVIDIA requests made.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$failed"
+
+      - name: Upload native validation reports
+        if: always() && steps.validation.outputs.selected == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/skill-validation/
+          if-no-files-found: warn
+          retention-days: 14

@@ -34,17 +34,17 @@ Or use the `/plugin` command from inside Claude Code.
 ```
 agent-accelerator/
 ├── .github/workflows/
-│   └── skill-activation.yml        # CI: Tier 3 on changed selected skills in PRs
+│   └── validate.yml                # CI: native Tier 1 + Tier 3 autopilot for selected skill changes
 ├── .claude-plugin/
 │   └── marketplace.json            # marketplace manifest (lists plugins)
 └── plugins/
     ├── accelerator-core/           # core skills plugin
     │   ├── .claude-plugin/plugin.json
-    │   ├── skills/                 # SKILL.md and evals/evals.json per skill
+    │   ├── skills/                 # one dir per skill, each with SKILL.md
     │   └── README.md
     └── accelerator-dev/            # developer workflow skills
         ├── .claude-plugin/plugin.json
-        ├── skills/                 # SKILL.md per skill; topcoder also has evals/
+        ├── skills/                 # one dir per skill, each with SKILL.md
         ├── LICENSE                 # upstream MIT notice (obra/superpowers)
         └── README.md
 ```
@@ -54,11 +54,12 @@ A plugin may also contain `commands/` (slash commands), `agents/` (subagents), `
 
 ## Skill tests
 
-The single `skill activation` workflow runs Tier 3 on PR changes under plugin `skills/` folders.
-It covers `herdr-router`, `remote-ssh-ops`, `secrets-cli`, `terse-reply`, and `topcoder`, testing only the
-affected selected skills. Each runs one smoke case with and without the skill, sequentially on NVIDIA Build.
-There is no manual trigger or duplicate test on merge. See [CONTRIBUTING.md](CONTRIBUTING.md#automatic-tier-3-tests)
-for scope, results, and local checks.
+The single `skill validation` workflow runs `skillevaluator validate --tiers 1,3 --autopilot` on PR changes
+under plugin `skills/` folders. It covers `herdr-router`, `remote-ssh-ops`, `secrets-cli`, `terse-reply`, and
+`topcoder`, testing only affected selected skills. Autopilot creates a starter case when none exists; no
+committed `evals.json` or custom Python runner is required. Skills run sequentially on NVIDIA Build.
+There is no manual trigger or duplicate test on merge. See
+[CONTRIBUTING.md](CONTRIBUTING.md#automatic-skill-validation) for scope, results, and local checks.
 
 ## Add a new plugin
 

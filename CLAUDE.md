@@ -11,7 +11,7 @@ Add, rename, remove, or materially change a component (skill, agent, command, ho
 3. `SKILL.md` `description`: accurate and trigger-oriented.
 4. `.claude-plugin/marketplace.json`: entry matches the plugin's `plugin.json`.
 5. Versions: bump `version` in `plugin.json` and its marketplace entry, and `metadata.version` in the marketplace. Patch by default, minor for a user-visible feature, major for a breaking change.
-6. Run `claude plugin validate .` locally. CI runs only the selected Tier 3 skill tests.
+6. Run `claude plugin validate .` locally. CI runs SkillEvaluator Tiers 1 and 3 for selected skills.
 
 Scripts are payload for a skill, command, or hook. They get no README row.
 
