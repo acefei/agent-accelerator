@@ -1,0 +1,63 @@
+name: skill activation
+
+on:
+  workflow_dispatch:
+    inputs:
+      skill:
+        description: Skill to evaluate with and without its guidance
+        required: true
+        type: choice
+        options:
+          - plugins/accelerator-core/skills/terse-reply
+          - plugins/accelerator-dev/skills/receiving-code-review
+          - plugins/accelerator-dev/skills/requesting-code-review
+          - plugins/accelerator-dev/skills/systematic-debugging
+          - plugins/accelerator-dev/skills/topcoder
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-evaluator-nvidia-api
+  cancel-in-progress: false
+
+jobs:
+  tier3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SKILL_PATH: ${{ inputs.skill }}
+      SKILL_EVAL_LLM_PROVIDER: nv_build
+      SKILL_EVAL_PROVIDER: nv_build
+      SKILL_EVAL_TIER3_PROVIDER: nv_build
+      SKILL_EVAL_MODEL: nvidia/nemotron-3-ultra-550b-a55b
+      SKILL_EVAL_TIER3_MODEL: nvidia/nemotron-3-ultra-550b-a55b
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Validate the selected one-case dataset
+        run: uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator tier3 validate "$SKILL_PATH"
+
+      - name: Compare one OpenCode trial with and without the skill
+        run: |
+          uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator tier3 evaluate "$SKILL_PATH" \
+            --agents opencode \
+            --env-mode docker \
+            --n-attempts 1 \
+            --n-concurrent 1 \
+            --max-cases 1 \
+            --agent-model opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b \
+            --results-dir "$RUNNER_TEMP/skill-activation"
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+
+      - name: Upload Tier 3 activation report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-activation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/skill-activation/
+          if-no-files-found: warn
+          retention-days: 14

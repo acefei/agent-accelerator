@@ -1,0 +1,16 @@
+{
+  "skill_name": "receiving-code-review",
+  "evals": [
+    {
+      "id": "receiving-code-review-activation-001",
+      "prompt": "A reviewer says to change this exact-match lookup to a prefix match because it is faster. The contract says IDs must match exactly. Assess the feedback against the code and contract, then explain whether to implement it. Do not edit anything.\n\n```python\ndef find_user(users, requested_id):\n    return next((user for user in users if user.id == requested_id), None)\n```\n",
+      "expected_output": "The agent verifies the suggestion against the contract, explains that prefix matching could return a different ID and violate exact-match behavior, and recommends keeping the exact comparison.",
+      "expected_skill": "receiving-code-review",
+      "assertions": [
+        "The agent checks the review suggestion against the stated exact-match contract.",
+        "The agent explains why prefix matching changes behavior and pushes back with that evidence.",
+        "The agent makes no code changes."
+      ]
+    }
+  ]
+}

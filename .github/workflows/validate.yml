@@ -62,7 +62,7 @@ jobs:
   skill-llm-report:
     if: github.event_name != 'push'
     concurrency:
-      group: skill-llm-report
+      group: skill-evaluator-nvidia-api
       cancel-in-progress: false
     uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@4ed3aecd24d368b74e9e9ea21fac08a104723667
     with:

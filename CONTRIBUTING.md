@@ -125,6 +125,26 @@ An incomplete scan fails either job. SkillSpector cannot finish a skill whose co
 such as `eval "$(...)"`, so prefer a fixed command. Local results can differ from CI, which uses the pinned image
 with every scanner installed.
 
+### Live skill activation (manual)
+
+Tier 1's Harness Check verifies that an agent can load a skill; it does not run an agent. To test activation and
+behavior, use **Actions → skill activation → Run workflow** and select one of the five skills in the input. The
+Tier 3 job runs the selected skill's one reviewed case with and without that skill, using OpenCode on NVIDIA
+Build in Docker, one attempt, and one skill per run. The report shows whether the skill activated. It is advisory
+and never blocks a PR. Runs share a concurrency group with `skill-llm-report`, so the NVIDIA API jobs do not
+overlap.
+
+Each run makes paid model calls to execute the two arms and grade the result. Dispatch only when you want a live
+evaluation; inspect the retained Tier 3 report artifact for whether the skill activated and how each arm performed.
+These one-case fixtures are smoke tests, not representative quality evidence; validation reports their coverage
+gap. Add and review more cases, including non-trigger cases, before using Tier 3 for broader quality claims.
+Edit a skill's `evals/evals.json` alongside its instructions when its target task or expected behavior changes.
+Validate a dataset locally with:
+
+```bash
+uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator tier3 validate plugins/<plugin>/skills/<skill>
+```
+
 A SkillSpector finding on a line that only forbids or documents an action is still a finding. Reword the line
 until the static scan passes; do not work around the gate. For example, write "never skip hooks" instead of
 naming `--no-verify`, and name a credential file's directory instead of the file.
