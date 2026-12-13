@@ -1,9 +1,9 @@
 ---
-name: remote-ssh-ops
+name: safe-ssh-exec
 description: Run commands or edit files on a remote host over SSH, security first. Use for any task that runs a remote command or changes remote files. Other skills that need SSH must use this one, not ad-hoc ssh/scp/sed.
 ---
 
-# Remote SSH Ops
+# Safe SSH Exec
 
 ## Never
 - **Passwords.** Key auth only: never ask for, accept, store, echo or pass a password or passphrase.

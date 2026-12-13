@@ -10,7 +10,6 @@ on:
         options:
           - plugins/accelerator-core/skills/terse-reply
           - plugins/accelerator-dev/skills/receiving-code-review
-          - plugins/accelerator-dev/skills/requesting-code-review
           - plugins/accelerator-dev/skills/systematic-debugging
           - plugins/accelerator-dev/skills/topcoder
 
