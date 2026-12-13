@@ -1,0 +1,63 @@
+name: skill activation
+
+on:
+  pull_request:
+    paths:
+      - 'plugins/*/skills/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-evaluator-nvidia-api
+  cancel-in-progress: false
+
+jobs:
+  tier3:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      SKILL_EVAL_LLM_PROVIDER: nv_build
+      SKILL_EVAL_PROVIDER: nv_build
+      SKILL_EVAL_TIER3_PROVIDER: nv_build
+      SKILL_EVAL_MODEL: nvidia/nemotron-3-ultra-550b-a55b
+      SKILL_EVAL_TIER3_MODEL: nvidia/nemotron-3-ultra-550b-a55b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select changed owned skills
+        id: selected
+        run: |
+          skills=$(python3 .github/scripts/tier3.py select "$BASE_SHA" "$HEAD_SHA")
+          printf 'skills=%s\n' "$skills" >> "$GITHUB_OUTPUT"
+          if [ "$skills" = '[]' ]; then
+            echo 'No selected skills changed; no NVIDIA requests made.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: astral-sh/setup-uv@v6
+        if: steps.selected.outputs.skills != '[]'
+        with:
+          python-version: '3.12'
+
+      - name: Test changed skills sequentially with Tier 3
+        if: steps.selected.outputs.skills != '[]'
+        env:
+          SKILLS_JSON: ${{ steps.selected.outputs.skills }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python3 .github/scripts/tier3.py run "$SKILLS_JSON" "$RUNNER_TEMP/skill-activation"
+
+      - name: Upload Tier 3 reports
+        if: always() && steps.selected.outputs.skills != '' && steps.selected.outputs.skills != '[]'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-activation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/skill-activation/
+          if-no-files-found: warn
+          retention-days: 14

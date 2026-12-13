@@ -34,23 +34,31 @@ Or use the `/plugin` command from inside Claude Code.
 ```
 agent-accelerator/
 ├── .github/workflows/
-│   └── validate.yml                # CI: skills-ref spec check, claude plugin validate, SkillEvaluator
+│   └── skill-activation.yml        # CI: Tier 3 on changed selected skills in PRs
 ├── .claude-plugin/
 │   └── marketplace.json            # marketplace manifest (lists plugins)
 └── plugins/
     ├── accelerator-core/           # core skills plugin
     │   ├── .claude-plugin/plugin.json
-    │   ├── skills/                 # one dir per skill, each with SKILL.md
+    │   ├── skills/                 # SKILL.md and evals/evals.json per skill
     │   └── README.md
     └── accelerator-dev/            # developer workflow skills
         ├── .claude-plugin/plugin.json
-        ├── skills/                 # one dir per skill, each with SKILL.md
+        ├── skills/                 # SKILL.md per skill; topcoder also has evals/
         ├── LICENSE                 # upstream MIT notice (obra/superpowers)
         └── README.md
 ```
 
 A plugin may also contain `commands/` (slash commands), `agents/` (subagents), `hooks/`
 (hooks), and a root `.mcp.json` (MCP servers).
+
+## Skill tests
+
+The single `skill activation` workflow runs Tier 3 on PR changes under plugin `skills/` folders.
+It covers `herdr-router`, `remote-ssh-ops`, `secrets-cli`, `terse-reply`, and `topcoder`, testing only the
+affected selected skills. Each runs one smoke case with and without the skill, sequentially on NVIDIA Build.
+There is no manual trigger or duplicate test on merge. See [CONTRIBUTING.md](CONTRIBUTING.md#automatic-tier-3-tests)
+for scope, results, and local checks.
 
 ## Add a new plugin
 

@@ -24,9 +24,16 @@ Restart Claude Code after install so the plugin loads.
 accelerator-core/
 ├── .claude-plugin/plugin.json
 ├── skills/
-│   ├── herdr-router/SKILL.md
-│   ├── remote-ssh-ops/SKILL.md
-│   ├── secrets-cli/SKILL.md
-│   └── terse-reply/SKILL.md
+│   ├── herdr-router/       # SKILL.md, evals/evals.json
+│   ├── remote-ssh-ops/     # SKILL.md, evals/evals.json
+│   ├── secrets-cli/        # SKILL.md, evals/evals.json
+│   └── terse-reply/        # SKILL.md, evals/evals.json
 └── README.md
 ```
+
+## Tests
+
+All four skills have a reviewed Tier 3 smoke case in `evals/evals.json`. PR changes inside a skill's directory
+automatically test that skill with OpenCode on NVIDIA Build, with and without its guidance. Tests run one skill
+at a time; there is no manual action. The SSH and credential cases use captured examples only.
+See [the contribution guide](../../CONTRIBUTING.md#automatic-tier-3-tests) for details.
