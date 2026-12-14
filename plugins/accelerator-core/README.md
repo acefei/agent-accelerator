@@ -30,3 +30,10 @@ accelerator-core/
 │   └── terse-reply/SKILL.md
 └── README.md
 ```
+
+## Tests
+
+PR changes inside any of these four skill directories run SkillEvaluator Tier 1, which gates, plus an advisory
+Tier 3 run that reports whether the agent actually opened `SKILL.md` (`skill_activation`). Each skill's reviewed
+case lives in `evals/evals.json` and asks for guidance, so no remote host or Herdr binary is needed. See
+[the contribution guide](../../CONTRIBUTING.md#automatic-skill-validation) for details.

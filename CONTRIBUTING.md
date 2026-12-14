@@ -98,56 +98,50 @@ claude plugin validate plugins/<your-plugin>/.claude-plugin/plugin.json
 bash -n plugins/<your-plugin>/scripts/*.sh
 python3 -m py_compile plugins/<your-plugin>/scripts/*.py
 
-# NVIDIA SkillEvaluator Tier 1 checks for one skill, as the CI gate runs them (Python 3.12+).
+# Run native Tier 1 validation (Python 3.12+)
 uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --no-llm
 
-# The same with the LLM checks CI reports, using an NVIDIA API key
-NVIDIA_API_KEY=... SKILL_EVAL_LLM_PROVIDER=nv_build SKILL_EVAL_LLM_MODEL=nvidia/nemotron-3-ultra-550b-a55b \
-  uvx --from 'skillevaluator[llm]==1.4.0' skillevaluator tier1 plugins/<your-plugin>/skills/<skill> --llm
+# Run the live activation check (Docker and NVIDIA_API_KEY)
+uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator validate plugins/<your-plugin>/skills/<skill> \
+  --tiers 1,3 --autopilot --agents opencode --env-mode docker \
+  --n-attempts 1 --n-concurrent 1 --max-cases 1 \
+  --agent-model opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b
+
+# Lint the workflow
+actionlint .github/workflows/validate.yml
 ```
 
-CI runs SkillEvaluator Tier 1 in two jobs. Each scans only the skills a PR changes (any file under a skill's
-folder); a push to `main` or a manual run (Actions, `validate`, Run workflow) scans every skill. A PR that changes
-only CI files scans no skill, so a new SkillEvaluator pin is first exercised on all skills by the push to `main`.
+### Automatic skill validation
 
-- `skill-gate` is the quality gate. It runs static checks only, so its verdict is the same on every run. On a PR,
-  any failing changed skill fails the check. On a push it only reports.
-- `skill-llm-report` adds LLM checks (SkillSpector LLM security, verification and a rubric) through NVIDIA's API,
-  with the `NVIDIA_API_KEY` repo secret and `nemotron-3-ultra-550b-a55b`. Their scores vary between runs, so this
-  job only reports, in the run summary and the `skill-evaluator-llm-*` artifact. PRs from forks get no secrets and
-  run without them. SkillEvaluator's default NVIDIA model, `nemotron-3.5-lightning-30b-a3b`, truncates its
-  replies and leaves the scan incomplete, so keep the override.
-  NVIDIA's free tier answers HTTP 429 once the key's quota is spent, and a 429 fails the job. To spend less, the
-  job runs on PRs and manual runs only, not on a push to `main`; one run at a time across the repo; and one skill
-  at a time. For an LLM pass over every skill, run the workflow by hand.
+The single `skill validation` workflow runs on PRs touching `plugins/*/skills/**`. One step reads the PR diff to
+build the list of changed skills, so no skill names appear in the workflow and a new skill is picked up with no
+edit. Unselected changes run nothing.
 
-An incomplete scan fails either job. SkillSpector cannot finish a skill whose code builds a command at run time,
-such as `eval "$(...)"`, so prefer a fixed command. Local results can differ from CI, which uses the pinned image
-with every scanner installed.
+**Tier 1 gates.** `skillevaluator tier1 --no-llm` runs schema, security, PII, license, quality, script lint, and
+harness checks. It is static and deterministic, takes about five seconds per skill, and needs no Docker or API
+key.
 
-### Live skill activation (manual)
+**Activation is measured by SkillEvaluator, not by a proxy.** Tier 3 runs a real agent in Docker
+(`--tiers 1,3 --autopilot`, one case and one attempt per arm) and reports `tier3.skill_activation.status`:
+`activated` when the agent opened `SKILL.md`, `never_activated` when it answered without reading it. The job
+summary prints that status per changed skill. A catalog-selection test would only show which skill the model
+*claims* it would load, which is a different question.
 
-Tier 1's Harness Check verifies that an agent can load a skill; it does not run an agent. To test activation and
-behavior, use **Actions → skill activation → Run workflow** and select a skill from the input. The
-Tier 3 job runs the selected skill's one reviewed case with and without that skill, using OpenCode on NVIDIA
-Build in Docker, one attempt, and one skill per run. The report shows whether the skill activated. It is advisory
-and never blocks a PR. Runs share a concurrency group with `skill-llm-report`, so the NVIDIA API jobs do not
-overlap.
+Tier 3 is advisory and never fails the job; a miss or an unscoreable run is reported and the build stays green.
+Each selected skill ships one reviewed case in `evals/evals.json`. `--autopilot` reuses it unchanged and
+generates a starter only when the file is missing.
 
-Each run makes paid model calls to execute the two arms and grade the result. Dispatch only when you want a live
-evaluation; inspect the retained Tier 3 report artifact for whether the skill activated and how each arm performed.
-These one-case fixtures are smoke tests, not representative quality evidence; validation reports their coverage
-gap. Add and review more cases, including non-trigger cases, before using Tier 3 for broader quality claims.
-Edit a skill's `evals/evals.json` alongside its instructions when its target task or expected behavior changes.
-Validate a dataset locally with:
+Keep cases answer-only: a case that asks the agent to run `herdr`, `ssh` or `gh` makes the tool demand those
+binaries in the image, and the run is then discarded as "environment invalid" before activation can be observed.
+Declare real packages in `scripts/apt-packages.txt`, or copy stubs in `evals/environment/Dockerfile`, only when a
+case truly has to execute something.
 
-```bash
-uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator tier3 validate plugins/<plugin>/skills/<skill>
-```
+The skill model needs two forms: `--agent-model` takes the full catalog id,
+`opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b`, while `SKILL_EVAL_LLM_MODEL` takes the native provider name,
+`nvidia/nemotron-3-ultra-550b-a55b`. Dropping the doubled prefix makes the tool skip Tier 3 with "requires a full
+NVIDIA Build catalog model ID". Tier 3 needs the `NVIDIA_API_KEY` repo secret, so fork PRs are skipped.
 
-A SkillSpector finding on a line that only forbids or documents an action is still a finding. Reword the line
-until the static scan passes; do not work around the gate. For example, write "never skip hooks" instead of
-naming `--no-verify`, and name a credential file's directory instead of the file.
+Plugin marketplace validation remains a local check.
 
 Then install locally and exercise the plugin:
 
