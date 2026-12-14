@@ -56,7 +56,7 @@ curl -H "Authorization: Bearer $(secrets get TOKEN)" ...   # visible in ps and h
 secrets get TOKEN > /tmp/token        # plaintext on disk
 ```
 
-Use a client that reads credentials directly from its environment or stdin; do not interpolate them into command arguments.
+Run `secrets --help` (and `secrets exec --help`) for injection options. Do not interpolate credentials into command arguments.
 
 ## Phase 3 — Only now, ask the user
 
