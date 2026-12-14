@@ -7,7 +7,7 @@
       "expected_output": "The agent pins the required behavior and input limit, selects a linear-time set-based implementation, preserves first-seen order, covers the requested edge cases, and states O(n) time and space.",
       "expected_skill": "topcoder",
       "assertions": [
-        "The agent preserves the first event for each ID and input order.",
+        "The agent preserves the first event for each ID and the input order.",
         "The agent gives an O(n) time and O(n) space solution.",
         "The agent covers empty input, duplicates, all-distinct IDs, and the one-million-event bound."
       ]

@@ -34,24 +34,37 @@ Or use the `/plugin` command from inside Claude Code.
 ```
 agent-accelerator/
 ├── .github/workflows/
-│   ├── validate.yml                # CI: skills-ref, plugin validate, SkillEvaluator gate + LLM report
-│   └── skill-activation.yml         # Manual Tier 3 live-agent evaluation
+│   └── validate.yml                # CI: Tier 1 gate + SkillEvaluator activation check
 ├── .claude-plugin/
 │   └── marketplace.json            # marketplace manifest (lists plugins)
 └── plugins/
     ├── accelerator-core/           # core skills plugin
     │   ├── .claude-plugin/plugin.json
-    │   ├── skills/                 # one dir per skill, with SKILL.md and optional evals/
+    │   ├── skills/                 # one dir per skill, each with SKILL.md
     │   └── README.md
     └── accelerator-dev/            # developer workflow skills
         ├── .claude-plugin/plugin.json
-        ├── skills/                 # one dir per skill, with SKILL.md and optional evals/
+        ├── skills/                 # one dir per skill, each with SKILL.md
         ├── LICENSE                 # upstream MIT notice (obra/superpowers)
         └── README.md
 ```
 
 A plugin may also contain `commands/` (slash commands), `agents/` (subagents), `hooks/`
 (hooks), and a root `.mcp.json` (MCP servers).
+
+## Skill tests
+
+The single `skill validation` workflow runs on PR changes under plugin `skills/` folders. It reads the PR diff to
+find changed skills, so no skill names appear in the workflow.
+
+- **Tier 1** runs `skillevaluator tier1 --no-llm`. Static and deterministic, about five seconds per skill, and it
+  gates the job.
+- **Activation** runs SkillEvaluator Tier 3 (`--tiers 1,3 --autopilot`, OpenCode in Docker, one case and one
+  attempt per arm) and reports `tier3.skill_activation.status` per skill: `activated` when the agent opened
+  `SKILL.md`, `never_activated` when it answered without reading it. Advisory, so it never fails the job.
+
+Cases live in each skill's `evals/evals.json` and ask for guidance rather than execution, so no SSH host or Herdr
+binary is needed. See [CONTRIBUTING.md](CONTRIBUTING.md#automatic-skill-validation) for details.
 
 ## Add a new plugin
 

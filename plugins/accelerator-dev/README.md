@@ -36,6 +36,12 @@ accelerator-dev/
 └── README.md
 ```
 
+## Tests
+
+A PR change inside `topcoder` runs SkillEvaluator Tier 1, plus an advisory Tier 3 run reporting whether the
+agent opened `SKILL.md`. The other developer skills are covered the same way once they change. See
+[the contribution guide](../../CONTRIBUTING.md#automatic-skill-validation) for details.
+
 ## Attribution
 
 Skills adapted from [obra/superpowers](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills), pinned at commit `22f0b46`, then compressed to the marketplace's terse style. MIT License, Copyright (c) 2025 Jesse Vincent. See [LICENSE](LICENSE).
