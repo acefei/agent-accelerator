@@ -5,10 +5,10 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 | Skill | Use when |
 |-------|----------|
 | `systematic-debugging` | Kernel, Xen, KVM, VMware, Windows, and other host or guest crashes, hangs, performance regressions, or unexpected behavior. |
-| `receiving-code-review` | Handling review feedback with verification, not performative agreement. |
+| `receiving-code-review` | Verify review feedback; draft inline replies and wait for confirmation before posting. |
 | `git-commit` | Committing: Conventional Commits 1.0.0 message, one logical change per commit, no agent footer or co-author trailer. |
 | `topcoder` | Any coding task: pin the problem, budget complexity, list edge cases, check against a brute-force oracle, then make the smallest complete change. Sections apply by task type, so small edits stay cheap. |
-| `using-git-worktrees` | Starting isolated feature work; detects existing isolation, then creates a git worktree in the user's chosen location (default `~/wt/<repo>/<task>`). |
+| `using-git-worktrees` | Reuse task-owned isolation or create it at the user's path (default `<primary-checkout>/.git-worktree/<branch>`); preserve the original checkout and require cleanup approval. |
 
 `using-git-worktrees` is the only worktree skill in the marketplace.
 

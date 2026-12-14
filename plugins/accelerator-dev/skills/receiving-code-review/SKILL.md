@@ -59,6 +59,8 @@ Reviewer says "implement it properly"? Grep for real usage. Unused? Remove it. U
 
 ## GitHub
 
+Draft the reply, show its text and target thread, and wait for user confirmation before posting.
+
 Reply in the inline thread. `gh api` defaults to GET, so pass `--method POST`, real IDs, and a body:
 
 ```bash

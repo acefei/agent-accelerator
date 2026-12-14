@@ -56,8 +56,7 @@ curl -H "Authorization: Bearer $(secrets get TOKEN)" ...   # visible in ps and h
 secrets get TOKEN > /tmp/token        # plaintext on disk
 ```
 
-Use `secrets exec -- curl -H 'Authorization: Bearer '"$TOKEN" ...` instead, quoting so the
-shell expands `$TOKEN` inside the child, not before it.
+Use a client that reads credentials directly from its environment or stdin; do not interpolate them into command arguments.
 
 ## Phase 3 — Only now, ask the user
 

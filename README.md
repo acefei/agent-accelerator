@@ -53,6 +53,13 @@ agent-accelerator/
 A plugin may also contain `commands/` (slash commands), `agents/` (subagents), `hooks/`
 (hooks), and a root `.mcp.json` (MCP servers).
 
+## Shared workflow boundaries
+
+- Worktree paths follow user instructions; otherwise use `<primary-checkout>/.git-worktree/<branch>`.
+- Herdr opens that prepared checkout explicitly; isolation never auto-stashes changes or commits ignore rules.
+- Remote writes and review replies need user confirmation; skill instructions do not grant approval.
+- `topcoder` governs coding, `systematic-debugging` governs diagnosis, and `terse-reply` governs chat style without dropping required evidence.
+
 ## Add a new plugin
 
 1. Copy an existing plugin dir, e.g. `cp -r plugins/accelerator-core plugins/<your-plugin>`.
