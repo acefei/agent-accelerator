@@ -6,7 +6,7 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 |-------|----------|
 | `systematic-debugging` | Finding root cause of host or guest crashes, hangs, and performance regressions. |
 | `receiving-code-review` | Evaluating review feedback before implementing it. |
-| `topcoder` | Any coding task: pin the problem, budget complexity, cover edge cases, change the least. |
+| `topcoder` | Coding, CLI, UI, and product rules: correctness, complexity, edge cases, simplicity, and craft. |
 
 ## Install
 

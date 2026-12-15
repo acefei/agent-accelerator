@@ -1,72 +1,67 @@
 ---
 name: topcoder
-description: General coding rules (pin the problem, budget complexity, cover edge cases, change the least). Use on any coding task, such as writing, fixing, refactoring, optimizing, reviewing, or choosing a dependency.
+description: Use on any coding, CLI, UI, or product task, such as writing, fixing, refactoring, optimizing, reviewing, or choosing a dependency.
 ---
 
 # topcoder
 
-## Pick sections by task
+Correctness and complexity (1-7) come first; simplicity (8) and taste (9) never override them.
 
-Section 8 applies after the sections your task needs (see the table). It never overrides sections 1-7: a shorter diff that blows the complexity budget or skips an edge case is wrong.
-
-| Task | Apply |
-|------|-------|
-| Trivial edit (typo, rename, config, comment) | 8 |
-| New feature or logic | 1, 2, 3, 5, 7, 8 |
+| Task | Sections |
+|------|----------|
+| Trivial edit or dependency change | 8 |
 | Bug fix | 3, 5, 7, 8 |
-| Refactor | 3, 8 |
-| Review | 3, 5, 8 |
-| Add or change a dependency | 8 |
-| Algorithm, parser, numeric code, large input, slow code | 1-8 |
+| Refactor | 3, 8, 9 |
+| Feature, program, CLI, or UI | 1, 2, 3, 5, 7, 8, 9 |
+| Review or audit | 3, 5, 7, 8, 9 |
+| Algorithm, parser, numeric, large/slow | 1-9 |
 
-## 1. Pin the problem
+## 1. Pin
 
-- Write input, output, and constraints in three lines.
-- A bound is missing (max n, value range, time limit)? Ask. If you cannot ask, assume a number and state it.
-- Work two sample cases by hand before you code. A mismatch means you misread the spec.
+- State input, output, constraints; missing bound -> ask, or assume and state.
+- Hand-work two samples first; mismatch means misread spec.
 
-## 2. Budget from constraints
+## 2. Budget
 
-- Estimate worst-case N, then take the complexity it allows: N<=20 exponential or bitmask, 500 n^3, 5k n^2, 1M n log n, >=10M n or streaming.
-- Pick the simplest algorithm inside the budget. Once inside it, stop optimizing.
-- Over budget? Sorted input: binary search or two pointers. Range queries: prefix sums or Fenwick tree. Repeated subproblems: DP or memo. Shortest path: BFS or Dijkstra. Membership: hash set.
+- Worst-case N: `<=20` exp/bitmask, `500` n^3, `5k` n^2, `1M` n log n, `>=10M` n/streaming.
+- Simplest algorithm inside budget, then stop. Over budget: binary search/two pointers, prefix sum/Fenwick, DP, BFS/Dijkstra, hash set.
 
-## 3. List edge cases before code
+## 3. Edge cases
 
-- Empty, one element, all equal, max size, min/max values, zero, negatives, duplicates, sorted, reverse-sorted, ties, disconnected.
-- Each entry becomes a test input; do not keep the list in your head.
+- Turn into tests: empty, 1, all-equal, min/max, 0, negatives, duplicates, sorted/reverse, ties, disconnected.
 
-## 4. Build a brute-force oracle
+## 4. Oracle
 
-- For a non-trivial algorithm, write the obviously correct slow version first. Keep it in the test code, not in production.
-- Compare fast and slow on seeded random small inputs plus the edge list. Print the seed on failure.
-- Shrink a failing input to the smallest case before you debug.
-- The oracle shares no helper with the fast path.
+- Non-trivial algorithms: write a slow test-only oracle sharing no helpers; fuzz with seeded random + edges; print seed and shrink failures first.
 
-## 5. State invariants and limits
+## 5. Invariants & limits
 
-- Write the loop invariant and the termination measure in one comment on each non-trivial loop or recursion.
-- Pick one range convention, half-open `[lo, hi)`, and use it everywhere. Check the first and last iteration for off-by-one.
-- Overflow: compute the largest intermediate value and use a type that holds it. Modular math: reduce after every multiply.
-- Floats: compare with a tolerance, never `==`. Money: integer minor units. Time: integer UTC.
-- Recursion depth can reach 10,000 or more? Iterate or use an explicit stack.
+- Comment loop invariant + termination on non-trivial loops; use half-open `[lo, hi)`.
+- Guard overflow and modular multiplies; float tolerance (never `==`); money in integer minor units; time in integer UTC; recursion `>=10k` -> iterate.
 
 ## 6. Measure
 
-- A speed claim needs a run at worst-case N on generated input. Record N and the time. Profile first; fix only the measured hot spot.
+- Speed claims need a worst-case N run (record N and time); profile first, fix only the hot spot.
 
-## 7. Close out
+## 7. Close out & review
 
-- Hand-trace the smallest edge case through the final code once.
-- Report time and space complexity and the largest N you verified.
-- Say what you did not verify or skipped on purpose, and any risk the user must know, in one or two lines.
+- Hand-trace smallest edge case; report complexity, max verified N, gaps, and risks.
+- Review order: correct > safe > holds under load > tested > fast > lean — each with failing case, smallest fix (prefer deletion), and impact.
 
-## 8. Smallest complete change
+## 8. Simplicity
 
-- Before you edit, list every place the change must reach: callers, tests, fixtures, config, exports.
-- Bug fix: grep every caller of the function you touch. Fix the shared code once.
-- Take the first option that fully works: reuse a helper already in the codebase, then the standard library or platform feature, then an installed dependency, then new code.
-- Never add a dependency for a few lines.
-- Code you move or merge keeps its validation and error handling.
-- A shortcut with a known limit gets a one-line comment: `shortcut: <the limit>, <when to upgrade>`.
-- Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything the user asked for.
+- Question existence first; ship the smallest real core; deletion beats addition.
+- Reuse ladder: codebase -> stdlib/platform -> installed dep -> minimal new code; no dep for a few lines.
+- No speculative layers (single-impl interfaces, pass-through wrappers, unused config, needless conversions); keep native forms and local idioms.
+- Clarity over cleverness; split by cohesive job, not line count; comment only why.
+- Finish the whole change: check callers, tests, config, exports, and compatibility; fix shared root cause once; preserve validation and error handling.
+- Match load/concurrency (races, unbounded growth, N+1, shared state); leave one sharp test per risky branch, parser, write, or fix.
+- Shortcuts: `shortcut: <limit>, <upgrade trigger>`. Never cut trust-boundary validation, data-loss protection, security, accessibility, or requested scope.
+
+## 9. Taste
+
+- Classify domain first (CLI, library, service, pipeline, UI); no generic templates or unearned tech.
+- One coherent system: one naming/API/layout grammar, one error model, `<=2` nesting layers, matching local idioms.
+- Zero slop: plain nouns, verb+object actions, actionable errors (what failed + next step); no buzzwords, placeholders, fake data, or fake confirmations; state assumptions.
+- Restraint: one primary job and action per screen/command/module; cut decorative flags, options, and motion.
+- Verify end-to-end in the real runtime (errors, edge inputs/viewports, keyboard/a11y); never game checks, report gaps honestly.
