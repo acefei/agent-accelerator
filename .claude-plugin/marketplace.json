@@ -1,0 +1,32 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agent-accelerator",
+  "owner": {
+    "name": "Fei Su",
+    "email": "acefei@163.com"
+  },
+  "metadata": {
+    "description": "Agent Accelerator plugins",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "accelerator-core",
+      "description": "Core skills: safe SSH, secrets CLI, Herdr routing, terse replies.",
+      "source": "./plugins/accelerator-core",
+      "author": { "name": "Fei Su" },
+      "category": "productivity",
+      "license": "MIT",
+      "version": "1.0.0"
+    },
+    {
+      "name": "accelerator-dev",
+      "description": "Developer skills: receiving code review, systematic debugging, topcoder coding rules.",
+      "source": "./plugins/accelerator-dev",
+      "author": { "name": "Fei Su" },
+      "category": "development",
+      "license": "MIT",
+      "version": "1.0.0"
+    }
+  ]
+}
