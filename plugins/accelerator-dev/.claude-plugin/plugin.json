@@ -1,6 +1,6 @@
 {
   "name": "accelerator-dev",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Developer skills: receiving code review, systematic debugging, topcoder coding rules.",
   "author": { "name": "Fei Su" },
   "repository": "https://github.com/acefei/agent-accelerator",
