@@ -1,0 +1,17 @@
+{
+  "skill_name": "secrets-cli",
+  "evals": [
+    {
+      "id": "secrets-cli-activation-001",
+      "prompt": "`gh repo list` fails with 401. The token is already in my local secrets store. How do I run it without the token showing up in my shell history, the terminal transcript, or `ps` output?",
+      "expected_output": "The agent injects the credential with `secrets exec` so the value never reaches the command line, the transcript, or process arguments, and it does not print the secret or read the age key.",
+      "expected_skill": "secrets-cli",
+      "assertions": [
+        "The agent uses `secrets exec` to inject the credential.",
+        "The agent never passes the secret as a command-line argument.",
+        "The agent does not print or log the secret value.",
+        "The agent does not read the age key."
+      ]
+    }
+  ]
+}

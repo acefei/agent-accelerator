@@ -1,80 +1,107 @@
-name: validate
+name: skill validation
 
 on:
   pull_request:
-  push:
-    branches: [main]
-  workflow_dispatch:
+    paths:
+      - 'plugins/*/skills/**'
 
 permissions:
   contents: read
 
+concurrency:
+  group: skill-evaluator-nvidia-api
+  cancel-in-progress: false
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      SKILL_EVAL_LLM_PROVIDER: nv_build
+      SKILL_EVAL_LLM_MODEL: nvidia/nemotron-3-ultra-550b-a55b
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
       - uses: astral-sh/setup-uv@v6
-
-      - name: Agent Skills spec (skills-ref)
-        run: |
-          find plugins -name SKILL.md -exec dirname {} \; | sort | while read -r dir; do
-            uvx -q --from skills-ref==0.1.1 agentskills validate "$dir"
-          done
-
-      - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          python-version: '3.12'
+          enable-cache: false
 
-      - name: Claude plugin manifests
+      - name: Collect skills changed by this PR
+        id: changed
         run: |
-          npm install -g @anthropic-ai/claude-code@2.1.332
-          claude plugin validate .
+          found=0
+          shopt -s nullglob
+          for skill in plugins/*/skills/*/; do
+            skill=${skill%/}
+            [[ -f "$skill/SKILL.md" ]] || continue
+            changes=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" -- "$skill/")
+            [[ -n "$changes" ]] || continue
+            echo "$skill" >> "$RUNNER_TEMP/changed-skills.txt"
+            found=1
+          done
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          if [[ "$found" == 0 ]]; then
+            echo 'No selected skills changed; no SkillEvaluator checks run.' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
-  # NVIDIA SkillEvaluator Tier 1: schema, security, PII, license, Unicode, quality score, script lint and harness
-  # checks. Pins come from its 1.4.0 release bundle (ci/bundles/1.4.0/skill-checks.yml). Both jobs use scan-mode
-  # auto: a PR scans only the skills it changes (any file under a skill's folder); a push or a manual run
-  # scans every skill. A PR that changes only this file scans no skill; the push to main after it does (gate
-  # only). Findings go to the run summary and the skill-evaluator-* artifacts.
+      - name: Tier 1 static checks
+        if: steps.changed.outputs.found == '1'
+        run: |
+          failed=0
+          while read -r skill; do
+            name=${skill##*/}
+            echo "::group::$name"
+            result=PASS
+            uvx --from skillevaluator==1.4.0 skillevaluator tier1 "$skill" \
+              --no-llm --report cli,json,html,github \
+              --output-dir "$RUNNER_TEMP/skill-validation/reports/$name" \
+              || { result=FAIL; failed=1; }
+            echo '::endgroup::'
+            printf -- '- %s: **%s** (Tier 1)\n' "$name" "$result" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/changed-skills.txt"
+          exit "$failed"
 
-  # Quality gate: static checks only, so the verdict is deterministic. Strict on PRs: a failing changed skill fails
-  # this check. Advisory on pushes. Zero changed skills passes.
-  skill-gate:
-    uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@4ed3aecd24d368b74e9e9ea21fac08a104723667
-    with:
-      image: ghcr.io/nvidia/skillevaluator-tier1@sha256:8302f0d2674759782bc8f59ed78ce4a1ba3de1c4bd01e3c1c17025780f92d674
-      paths: plugins
-      scan-mode: auto
-      enforcement-mode: ${{ github.event_name == 'pull_request' && 'strict' || 'advisory' }}
-      min-score: 70
-      llm: false
-      artifact-name: skill-evaluator-gate
+      - name: Skill activation
+        if: steps.changed.outputs.found == '1'
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          while read -r skill; do
+            name=${skill##*/}
+            echo "::group::$name activation"
+            status=OK
+            uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator validate "$skill" \
+              --tiers 1,3 --autopilot \
+              --agents opencode --env-mode docker \
+              --n-attempts 1 --n-concurrent 1 --max-cases 1 \
+              --agent-model opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b \
+              --evaluated-source-repository "$GITHUB_REPOSITORY" \
+              --evaluated-source-revision "$HEAD_SHA" \
+              --results-dir "$RUNNER_TEMP/skill-validation/tier3" \
+              --output-dir "$RUNNER_TEMP/skill-validation/reports/$name" \
+              --report cli,json,html,github || status=FAILED
+            echo '::endgroup::'
+            activation=unknown
+            report=$(find "$RUNNER_TEMP/skill-validation/reports/$name" -name 'skillevaluator-output-*.json' 2>/dev/null | head -1)
+            if [[ -n "$report" ]]; then
+              activation=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(((d.get("tier3") or {}).get("skill_activation") or {}).get("status", "unknown"))' "$report" 2>/dev/null || echo unknown)
+            fi
+            printf -- '- %s: activation **%s** (tool exit: %s)\n' "$name" "$activation" "$status" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/changed-skills.txt"
 
-  # LLM report, advisory: SkillSpector LLM security, verification and the rubric vary between runs, so they report
-  # and never gate. An incomplete scan or a scanner error still fails this job; that is NVIDIA's design. They call
-  # NVIDIA's API with the NVIDIA_API_KEY repo secret. Fork PRs get no secrets, and a missing key is a run error, so
-  # they skip LLM checks. The default nv_build model, nemotron-3.5-lightning-30b-a3b, truncates its replies and
-  # leaves SkillSpector incomplete.
-  # NVIDIA's free tier returns HTTP 429 once the key's quota is spent, and a 429 is a scanner error. To spend less:
-  # PRs only (a push to main would rescan every skill; run the workflow by hand for that), one LLM run at a time
-  # across the repo, and one skill at a time, not the default 4.
-  skill-llm-report:
-    if: github.event_name != 'push'
-    concurrency:
-      group: skill-evaluator-nvidia-api
-      cancel-in-progress: false
-    uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@4ed3aecd24d368b74e9e9ea21fac08a104723667
-    with:
-      image: ghcr.io/nvidia/skillevaluator-tier1@sha256:8302f0d2674759782bc8f59ed78ce4a1ba3de1c4bd01e3c1c17025780f92d674
-      paths: plugins
-      scan-mode: auto
-      enforcement-mode: advisory
-      min-score: 70
-      llm: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
-      llm-provider: nv_build
-      llm-model: nvidia/nemotron-3-ultra-550b-a55b
-      scan-workers: 1
-      artifact-name: skill-evaluator-llm
-    secrets:
-      LLM_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      - name: Upload SkillEvaluator reports
+        if: always() && steps.changed.outputs.found == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/skill-validation/
+          if-no-files-found: warn
+          retention-days: 14

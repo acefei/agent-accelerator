@@ -85,5 +85,5 @@ Say it is missing and let the user install it. Do not fall back to plaintext.
 | Commands | `init`, `list`, `get`, `set`, `delete`, `search`, `export`, `exec` |
 
 **Guardrails:** never print, log or write a secret value; never pass one as a command-line
-argument; never read the age key; and before you commit either file, confirm which one it
-is.
+argument; never read the age key; and never commit either file without checking which one
+you have.
