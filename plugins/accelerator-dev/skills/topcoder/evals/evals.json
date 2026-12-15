@@ -1,0 +1,27 @@
+{
+  "skill_name": "topcoder",
+  "evals": [
+    {
+      "id": "topcoder-activation-001",
+      "prompt": "Implement a function that keeps the first event for each ID, in input order, from a list of up to one million events. State the time and space complexity and cover empty input, duplicates, and all-distinct IDs.",
+      "expected_output": "The agent pins the required behavior and input limit, selects a linear-time set-based implementation, preserves first-seen order, covers the requested edge cases, and states O(n) time and space.",
+      "expected_skill": "topcoder",
+      "assertions": [
+        "The agent preserves the first event for each ID and the input order.",
+        "The agent gives an O(n) time and O(n) space solution.",
+        "The agent covers empty input, duplicates, all-distinct IDs, and the one-million-event bound."
+      ]
+    },
+    {
+      "id": "topcoder-taste-002",
+      "prompt": "Design a small CLI tool in Python that converts a CSV of expenses into a monthly total summary. Keep it simple and tasteful, explain what you would intentionally skip, and specify the CLI interface and error messages.",
+      "expected_output": "The agent proposes a minimal stdlib-only design with no unnecessary dependencies or abstractions, names what it intentionally skips, uses plain verb+object commands and actionable errors, handles money with integer minor units or Decimal rather than floats, and covers edge cases such as empty input or malformed rows.",
+      "expected_skill": "topcoder",
+      "assertions": [
+        "The design uses Python's standard library (csv/argparse) instead of adding unnecessary third-party dependencies or speculative wrapper layers.",
+        "The agent handles money without binary floats (integer minor units or Decimal) and covers empty or malformed rows.",
+        "The agent names features intentionally skipped and specifies plain, actionable error messages."
+      ]
+    }
+  ]
+}
