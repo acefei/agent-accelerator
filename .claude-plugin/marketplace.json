@@ -21,7 +21,7 @@
     },
     {
       "name": "accelerator-dev",
-      "description": "Developer skills: git commit, worktrees, receiving code review, systematic debugging, topcoder coding rules.",
+      "description": "Developer skills: receiving code review, systematic debugging, topcoder coding rules.",
       "source": "./plugins/accelerator-dev",
       "author": { "name": "Fei Su" },
       "category": "development",

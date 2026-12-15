@@ -29,7 +29,7 @@ Reviewer says "implement it properly"? Grep for real usage. Unused? Remove it. U
 
 ## GitHub
 
-Reply in the inline thread, not a top-level comment. Draft the reply and wait for confirmation (AGENTS.md remote-write rule). `gh api` defaults to GET, so pass `--method POST`, real IDs, and a body:
+Reply in the inline thread, not a top-level comment. Draft the reply, show its text and target thread, and wait for user confirmation before posting. `gh api` defaults to GET, so pass `--method POST`, real IDs, and a body:
 
 ```bash
 gh api --method POST \
