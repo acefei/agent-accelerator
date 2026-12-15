@@ -5,13 +5,9 @@ description: General coding rules (pin the problem, budget complexity, cover edg
 
 # topcoder
 
-General coding rules for any scenario. Analyze the problem, budget the complexity, check against a slow oracle, then ship the smallest complete change.
-
-Priority: sections 1-7 (algorithm rules) come first. Section 8 (smallest change) never overrides them: a shorter diff that blows the complexity budget or skips an edge case is wrong.
-
-Scope: problem analysis, complexity, edge cases, numeric limits, measurement, change size, dependencies.
-
 ## Pick sections by task
+
+Section 8 applies after the sections your task needs (see the table). It never overrides sections 1-7: a shorter diff that blows the complexity budget or skips an edge case is wrong.
 
 | Task | Apply |
 |------|-------|
@@ -31,23 +27,14 @@ Scope: problem analysis, complexity, edge cases, numeric limits, measurement, ch
 
 ## 2. Budget from constraints
 
-- Estimate worst-case N, then take the complexity it allows:
-
-| N | Allowed |
-|---|---------|
-| up to 20 | exponential, bitmask |
-| up to 500 | O(n^3) |
-| up to 5,000 | O(n^2) |
-| up to 1,000,000 | O(n log n) |
-| 10,000,000 or more | O(n), streaming |
-
+- Estimate worst-case N, then take the complexity it allows: N<=20 exponential or bitmask, 500 n^3, 5k n^2, 1M n log n, >=10M n or streaming.
 - Pick the simplest algorithm inside the budget. Once inside it, stop optimizing.
-- Over budget? Match the structure: sorted input, binary search or two pointers; range queries, prefix sums or a Fenwick tree; repeated subproblems, DP or memo; shortest path, BFS or Dijkstra; membership, a hash set.
+- Over budget? Sorted input: binary search or two pointers. Range queries: prefix sums or Fenwick tree. Repeated subproblems: DP or memo. Shortest path: BFS or Dijkstra. Membership: hash set.
 
 ## 3. List edge cases before code
 
-- Empty, one element, all equal, max size, min and max values, zero, negatives, duplicates, sorted, reverse-sorted, ties, disconnected.
-- Each entry is an input for the test or check you write. Do not keep the list only in your head.
+- Empty, one element, all equal, max size, min/max values, zero, negatives, duplicates, sorted, reverse-sorted, ties, disconnected.
+- Each entry becomes a test input; do not keep the list in your head.
 
 ## 4. Build a brute-force oracle
 
@@ -64,19 +51,17 @@ Scope: problem analysis, complexity, edge cases, numeric limits, measurement, ch
 - Floats: compare with a tolerance, never `==`. Money: integer minor units. Time: integer UTC.
 - Recursion depth can reach 10,000 or more? Iterate or use an explicit stack.
 
-## 6. Measure, do not guess
+## 6. Measure
 
-- A speed claim needs a run at worst-case N on generated input. Record N and the time.
-- Profile first. Fix the measured hot spot only.
+- A speed claim needs a run at worst-case N on generated input. Record N and the time. Profile first; fix only the measured hot spot.
 
 ## 7. Close out
 
 - Hand-trace the smallest edge case through the final code once.
-- Report time and space complexity, the largest N you verified, and what you did not verify or skipped on purpose. Name any risk the user must know, in one or two lines.
+- Report time and space complexity and the largest N you verified.
+- Say what you did not verify or skipped on purpose, and any risk the user must know, in one or two lines.
 
 ## 8. Smallest complete change
-
-Applies after the sections your task needs (see the table).
 
 - Before you edit, list every place the change must reach: callers, tests, fixtures, config, exports.
 - Bug fix: grep every caller of the function you touch. Fix the shared code once.
