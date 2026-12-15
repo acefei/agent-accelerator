@@ -44,6 +44,12 @@ not a pane.
 
 ## 4. Gotchas
 
+- User workspace paths and approval rules apply to commands from either product's manual.
+- A new space or tab does not require a new clone or worktree; reuse the current task's checkout.
+- When isolation is needed, load `using-git-worktrees` and prepare its path with plain Git; if unavailable, ask before proceeding.
+- Pass the prepared path explicitly as the product's folder or working-directory argument; never substitute Herdr's default worktree directory.
+- Preserve the original checkout's branch, index and changes; do not auto-stash, reset, switch branches or commit ignore rules.
+- Remote writes, including remote agent launches, require confirmation of their target and effects before execution.
 - A new agent may stop at a "trust this folder" dialog. Report it and wait for the user to answer it.
 - Done means observed: read the new terminal's state (`hc get`, `hc read`, `herdr agent get`) before reporting it
   running.

@@ -52,6 +52,13 @@ agent-accelerator/
 A plugin may also contain `commands/` (slash commands), `agents/` (subagents), `hooks/`
 (hooks), and a root `.mcp.json` (MCP servers).
 
+## Shared workflow boundaries
+
+- Worktree paths follow user instructions; otherwise use `<primary-checkout>/.git-worktree/<branch>`.
+- Herdr opens that prepared checkout explicitly; isolation never auto-stashes changes or commits ignore rules.
+- Remote writes and review replies need user confirmation; skill instructions do not grant approval.
+- `topcoder` governs coding, `systematic-debugging` governs diagnosis, and `terse-reply` governs chat style without dropping required evidence.
+
 ## Skill tests
 
 The single `skill validation` workflow runs on PR changes under plugin `skills/` folders. It reads the PR diff to
