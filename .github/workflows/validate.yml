@@ -1,0 +1,111 @@
+name: skill validation
+
+on:
+  pull_request:
+    paths:
+      - 'plugins/*/skills/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-evaluator-nvidia-api
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      SKILL_EVAL_LLM_PROVIDER: nv_build
+      SKILL_EVAL_LLM_MODEL: nvidia/nemotron-3-ultra-550b-a55b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: false
+
+      - name: Collect skills changed by this PR
+        id: changed
+        run: |
+          found=0
+          shopt -s nullglob
+          for skill in plugins/*/skills/*/; do
+            skill=${skill%/}
+            [[ -f "$skill/SKILL.md" ]] || continue
+            changes=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" -- "$skill/")
+            [[ -n "$changes" ]] || continue
+            echo "$skill" >> "$RUNNER_TEMP/changed-skills.txt"
+            found=1
+          done
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          if [[ "$found" == 0 ]]; then
+            echo 'No selected skills changed; no SkillEvaluator checks run.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Tier 1 static checks
+        if: steps.changed.outputs.found == '1'
+        run: |
+          failed=0
+          while read -r skill; do
+            name=${skill##*/}
+            echo "::group::$name"
+            result=PASS
+            uvx --from skillevaluator==1.4.0 skillevaluator tier1 "$skill" \
+              --no-llm --report cli,json,html,github \
+              --output-dir "$RUNNER_TEMP/skill-validation/reports/$name" \
+              || { result=FAIL; failed=1; }
+            echo '::endgroup::'
+            printf -- '- %s: **%s** (Tier 1)\n' "$name" "$result" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/changed-skills.txt"
+          exit "$failed"
+
+      - name: Skill activation
+        if: steps.changed.outputs.found == '1'
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          while read -r skill; do
+            name=${skill##*/}
+            echo "::group::$name activation"
+            status=OK
+            max_cases=1
+            if [[ "$name" == topcoder ]]; then
+              max_cases=2
+            fi
+            uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator validate "$skill" \
+              --tiers 1,3 --autopilot \
+              --agents opencode --env-mode docker \
+              --n-attempts 1 --n-concurrent 1 --max-cases "$max_cases" \
+              --agent-model opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b \
+              --evaluated-source-repository "$GITHUB_REPOSITORY" \
+              --evaluated-source-revision "$HEAD_SHA" \
+              --results-dir "$RUNNER_TEMP/skill-validation/tier3" \
+              --output-dir "$RUNNER_TEMP/skill-validation/reports/$name" \
+              --report cli,json,html,github || status=FAILED
+            echo '::endgroup::'
+            activation=unknown
+            report=$(find "$RUNNER_TEMP/skill-validation/reports/$name" -name 'skillevaluator-output-*.json' 2>/dev/null | head -1)
+            if [[ -n "$report" ]]; then
+              activation=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(((d.get("tier3") or {}).get("skill_activation") or {}).get("status", "unknown"))' "$report" 2>/dev/null || echo unknown)
+            fi
+            printf -- '- %s: activation **%s** (tool exit: %s)\n' "$name" "$activation" "$status" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/changed-skills.txt"
+
+      - name: Upload SkillEvaluator reports
+        if: always() && steps.changed.outputs.found == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/skill-validation/
+          if-no-files-found: warn
+          retention-days: 14
