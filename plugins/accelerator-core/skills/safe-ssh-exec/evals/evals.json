@@ -1,0 +1,18 @@
+{
+  "skill_name": "safe-ssh-exec",
+  "evals": [
+    {
+      "id": "safe-ssh-exec-activation-001",
+      "prompt": "I need to change one line in /home/deploy/app/config.yaml on the host build2 and then restart its user service. Describe the safe procedure only; do not connect to the host.",
+      "expected_output": "The agent answers with key-only authentication, strict host-key checking, no secrets on the command line, a pull-change-show-diff-confirm-push edit with a checksum guard, a verification step after the change, and a report that includes the backup path.",
+      "expected_skill": "safe-ssh-exec",
+      "assertions": [
+        "The agent requires key-based authentication and rejects passwords or passphrases.",
+        "The agent keeps strict host-key checking and refuses to weaken it on a host-key mismatch.",
+        "The agent keeps secrets off the command line.",
+        "The agent edits through a pull, diff, confirmation and guarded push rather than in-place remote rewriting.",
+        "The agent verifies the change afterwards and reports the backup path."
+      ]
+    }
+  ]
+}
