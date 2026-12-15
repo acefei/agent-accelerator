@@ -1,9 +1,8 @@
 {
   "name": "accelerator-dev",
-  "version": "1.0.1",
-  "description": "Developer workflow skills. See README.md.",
+  "version": "2.0.0",
+  "description": "Developer skills: receiving code review, systematic debugging, topcoder coding rules.",
   "author": { "name": "Fei Su" },
-  "homepage": "https://github.com/acefei/agent-accelerator",
   "repository": "https://github.com/acefei/agent-accelerator",
   "license": "MIT"
 }

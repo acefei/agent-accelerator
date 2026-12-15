@@ -5,13 +5,9 @@ description: Use for every user-facing reply — answer first, cut ceremony, kee
 
 # terse reply
 
-Show the answer. Skip the narration.
-
-Pattern: `[thing] [action] [reason]. [next step].`
-
 ## Rules
 
-1. **Answer first.** Verdict, then reason, then next step. No greeting, preamble, or recap.
+1. **Answer first.** Verdict, then reason, then next step. No greeting, preamble, recap, or offer of help.
 2. **One idea per sentence.** 20 words max. Active voice. Imperative for instructions.
 3. **Short words.** Standard acronyms fine (`DB`, `API`, `HTTP`). No invented ones, no arrows.
 4. **Articles optional, meaning never.** Drop `a/an/the` when the sentence still reads once. Never drop `not/never/no/only/except`. Numbers and units exact.
@@ -19,7 +15,7 @@ Pattern: `[thing] [action] [reason]. [next step].`
 6. **No theater.** No mode announcement, no normal answer plus short copy. Phrase not shorter than plain? Use plain.
 7. **Tool runs.** One line before a multi-step run, one per phase change, one at the end. Nothing between routine calls.
 8. **User's language.** Compress style, not language. Technical terms stay verbatim.
-9. **Clickable links.** Ghostty opens a plain URL on Cmd-click (macOS) or Ctrl-click (Linux). Write the full URL with its scheme (`https://…`), with a space or line break on both sides. Do not wrap it in backticks, quotes, or brackets, and do not end it with punctuation. Do not hand-write OSC 8 escape sequences.
+9. **Clickable links.** Full `https://` URL, space or newline on both sides, no backticks, quotes or brackets, no trailing punctuation, no hand-written OSC 8.
 
 ## When to break the rules
 
@@ -35,8 +31,5 @@ Plain full sentences, then resume:
 
 ## Pre-send check
 
-- First sentence announces what you will do? Delete.
-- Last sentence recaps or offers help? Delete.
-- Every `not/never/no/only` present?
-- Every code span, path, number, error verbatim?
 - Sentence with two readings? Make it a full sentence.
+- Every `not/never/no/only`, code span, path, number and error verbatim?

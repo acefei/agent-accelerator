@@ -1,41 +1,43 @@
 # agent-accelerator
 
-Claude Code plugin marketplace. Plugins live in `plugins/<plugin>/` and ship skills, agents, commands, hooks, and MCP servers. How to add a component: `CONTRIBUTING.md`.
+Claude Code plugin marketplace. Plugins live in `plugins/<plugin>/` and ship skills, agents, commands, hooks, and MCP servers.
+
+Create or change a skill with the `skill-creator` skill, then apply the rules below.
 
 ## Keep docs in sync
 
 Add, rename, remove, or materially change a component (skill, agent, command, hook, MCP server, plugin)? Update its docs in the same commit. Code without docs, or docs without code, is a bug.
 
-1. Root `README.md`: Plugins table, Layout tree, install commands.
-2. `plugins/<plugin>/README.md`: skill table and layout.
+1. Root `README.md`: Plugins table, install commands.
+2. `plugins/<plugin>/README.md`: skill table.
 3. `SKILL.md` `description`: accurate and trigger-oriented.
 4. `.claude-plugin/marketplace.json`: entry matches the plugin's `plugin.json`.
 5. Versions: bump `version` in `plugin.json` and its marketplace entry, and `metadata.version` in the marketplace. Patch by default, minor for a user-visible feature, major for a breaking change.
-6. Run `claude plugin validate .` locally. CI runs SkillEvaluator Tiers 1 and 3 for selected skills.
+6. Run `claude plugin validate .` locally; it must pass. CI runs SkillEvaluator Tiers 1 and 3 for selected skills.
 
 Scripts are payload for a skill, command, or hook. They get no README row.
 
 ## Terse metadata
 
-Applies to `description`, `argument-hint`, and any other metadata that loads into context for every session.
+Applies to `description`, `argument-hint`, and other metadata loaded every session.
 
-- Say what it does and when to use it. One or two short sentences.
-- Keep every trigger that makes Claude invoke it correctly: task types, domain terms, phrases users say.
-- Cut filler, background, how-it-works, and examples. Detail belongs in the body.
+- Say what it does and when to use it, in one or two short sentences. Cut filler, background, how-it-works, and examples; detail belongs in the body.
+- Keep every trigger that makes Claude invoke it correctly (task types, domain terms, user phrases). Test: from the description alone, would Claude load it for the right tasks and not near misses? A cut that loses a trigger goes back in.
 - Add "Skip when ..." only if the skill would misfire on neighboring tasks.
-- Test: from the description alone, would Claude load it for the right tasks and not for near misses? A cut that loses a trigger goes back in.
 
 ## Manifest rules
 
-- `version` is required in `plugin.json` and in each marketplace entry.
-- `skills` and `commands` in `plugin.json` are arrays, or omit them and rely on auto-discovery.
-- Never declare `agents` or `hooks` in `plugin.json`. Both are auto-discovered.
-- Reference bundled files with `${CLAUDE_PLUGIN_ROOT}`, never absolute paths.
-- Never commit secrets. Use `${ENV_VAR}` in `.mcp.json` and hooks.
+Wrong values cause install or validation errors.
 
-## Done when
+- `version` is required in `plugin.json` and in each marketplace entry. `name` matches the directory and the marketplace entry.
+- In `plugin.json`, `skills` and `commands` are arrays (`"skills": ["./skills/"]`). Never declare `agents` or `hooks`; they are auto-discovered.
+- A root `.mcp.json` auto-starts its servers on install; ship it as `.mcp.json.example` to keep it inactive.
+- Use `${ENV_VAR}` for secrets and `${CLAUDE_PLUGIN_ROOT}` for bundled paths. No literal secrets or absolute paths.
+- External plugin: `"source": {"source": "url", "url": "<repo>.git", "sha": "<commit>"}` (`git-subdir` plus `path` for a subfolder; `"strict": false` plus `"skills"` for a bare skills folder). Set `version` to upstream's at that sha; update `sha` and `version` together.
 
-- [ ] Component files follow `CONTRIBUTING.md`.
-- [ ] READMEs and marketplace entry match the code.
-- [ ] Versions bumped.
-- [ ] `claude plugin validate .` passes.
+## Validate
+
+- `claude plugin validate .`, and `uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<plugin>/skills/<skill> --no-llm` per changed skill.
+- CI (`validate.yml`) runs Tier 1 as a gate and Tier 3 (Docker, `NVIDIA_API_KEY`, skipped on fork PRs) as advisory activation checks.
+- Keep `evals/evals.json` cases answer-only: a case that asks the agent to run `herdr`, `ssh` or `gh` makes the run "environment invalid".
+- Tier 3 model forms: `--agent-model opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `SKILL_EVAL_LLM_MODEL=nvidia/nemotron-3-ultra-550b-a55b`.

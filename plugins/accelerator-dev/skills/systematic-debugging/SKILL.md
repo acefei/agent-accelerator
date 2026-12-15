@@ -17,14 +17,13 @@ Evidence first. No production change without a supported mechanism and rollback.
 
 ## 2. Build timeline and layer map
 
-Correlate events across:
-workload -> guest OS -> guest kernel/drivers -> virtual devices -> hypervisor -> host kernel/drivers -> hardware/firmware.
+Layers: workload, guest OS/kernel/drivers, virtual devices, hypervisor, host kernel/drivers, hardware/firmware. Correlate events across them.
 
 Keep management-plane events separate from data-plane failures. Normalize clock skew before ordering events.
 
 ## 3. Collect evidence
 
-Start read-only. Prefer exact artifacts over screenshots or paraphrases.
+Read-only first; exact artifacts, not screenshots or paraphrases.
 
 | Area | Minimum evidence |
 |---|---|
@@ -48,8 +47,7 @@ Check vendor advisories only for the exact versions present. Do not treat the fi
 ## 5. Change and verify
 
 - Change one variable at the responsible layer. State rollback before acting.
-- Reproduce and verify under the same conditions when safe.
-- Check stability, performance, and neighboring guests or services.
+- Reproduce and verify under the same conditions when safe; check stability, performance, and neighboring guests or services.
 - Three failed fixes? Stop. Reassess the layer model or escalate with evidence.
 
 No root cause yet? State unknowns. Hand off the timeline, artifacts, tested hypotheses, ruled-out layers, and next safe experiment.
@@ -59,4 +57,4 @@ No root cause yet? State unknowns. Hand off the timeline, artifacts, tested hypo
 - **Crash:** preserve the dump; capture bugcheck or panic, stack, and exact module builds.
 - **Hang:** separate CPU spin from blocking; compare vCPU and pCPU, run queues, and I/O waits.
 - **Performance:** baseline first; check CPU ready or steal, NUMA, memory pressure, ballooning or swap, I/O latency, packet drops, and host contention.
-- **Intermittent:** capture continuously with bounded retention. One clean run proves nothing.
+- **Intermittent:** capture continuously, bounded retention. One clean run proves nothing.

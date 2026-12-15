@@ -6,27 +6,27 @@
     "email": "acefei@163.com"
   },
   "metadata": {
-    "description": "Agent Accelerator — a Claude Code plugin marketplace",
-    "version": "3.0.1"
+    "description": "Agent Accelerator plugins",
+    "version": "4.0.0"
   },
   "plugins": [
     {
       "name": "accelerator-core",
-      "description": "Core Agent Accelerator plugin. See https://github.com/acefei/agent-accelerator/blob/main/plugins/accelerator-core/README.md",
+      "description": "Core skills: safe SSH, secrets CLI, Herdr routing, terse replies.",
       "source": "./plugins/accelerator-core",
       "author": { "name": "Fei Su" },
       "category": "productivity",
       "license": "MIT",
-      "version": "2.0.1"
+      "version": "2.0.2"
     },
     {
       "name": "accelerator-dev",
-      "description": "Developer workflow skills. See https://github.com/acefei/agent-accelerator/blob/main/plugins/accelerator-dev/README.md",
+      "description": "Developer skills: receiving code review, systematic debugging, topcoder coding rules.",
       "source": "./plugins/accelerator-dev",
       "author": { "name": "Fei Su" },
       "category": "development",
       "license": "MIT",
-      "version": "1.0.1"
+      "version": "2.0.0"
     }
   ]
 }
