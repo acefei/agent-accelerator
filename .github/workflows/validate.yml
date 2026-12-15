@@ -78,10 +78,14 @@ jobs:
             name=${skill##*/}
             echo "::group::$name activation"
             status=OK
+            max_cases=1
+            if [[ "$name" == topcoder ]]; then
+              max_cases=2
+            fi
             uvx --from 'skillevaluator[tier3]==1.4.0' skillevaluator validate "$skill" \
               --tiers 1,3 --autopilot \
               --agents opencode --env-mode docker \
-              --n-attempts 1 --n-concurrent 1 --max-cases 1 \
+              --n-attempts 1 --n-concurrent 1 --max-cases "$max_cases" \
               --agent-model opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b \
               --evaluated-source-repository "$GITHUB_REPOSITORY" \
               --evaluated-source-revision "$HEAD_SHA" \
