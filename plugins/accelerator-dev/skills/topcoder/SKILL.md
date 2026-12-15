@@ -23,12 +23,12 @@ Correctness and complexity (1-7) come first; simplicity (8) and taste (9) never 
 
 ## 2. Budget
 
-- Worst-case N: `<=20` exp/bitmask, `500` n^3, `5k` n^2, `1M` n log n, `>=10M` n/streaming.
-- Simplest algorithm inside budget, then stop. Over budget: binary search/two pointers, prefix sum/Fenwick, DP, BFS/Dijkstra, hash set.
+- Derive time and space budgets from worst-case input and runtime constraints.
+- Choose the simplest algorithm within budget. Measure before optimizing.
 
 ## 3. Edge cases
 
-- Turn into tests: empty, 1, all-equal, min/max, 0, negatives, duplicates, sorted/reverse, ties, disconnected.
+- Test empty, single-element and maximum-size inputs, all-equal values, min/max values, zero, negatives, duplicates, sorted/reverse order, ties, disconnected graphs.
 
 ## 4. Oracle
 
