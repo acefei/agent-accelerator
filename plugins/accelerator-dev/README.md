@@ -4,6 +4,7 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 
 | Skill | Use when |
 |-------|----------|
+| `flame-mantra` | Everyday refactoring: deleting dead code, redundant abstractions, and unused dependencies without changing behavior. |
 | `systematic-debugging` | Finding root cause of host or guest crashes, hangs, and performance regressions. |
 | `receiving-code-review` | Evaluating review feedback before implementing it. |
 | `topcoder` | Coding, CLI, UI, and product rules: correctness, complexity, edge cases, simplicity, and craft. |
