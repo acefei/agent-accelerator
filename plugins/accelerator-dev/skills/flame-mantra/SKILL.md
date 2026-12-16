@@ -5,7 +5,7 @@ description: Use for everyday refactoring, cleanup, simplification, or cutting c
 
 # flame mantra
 
-Delete code that does not earn its place. **Half is the ambition, not a quota**: a target that large forces out whole layers instead of trimming lines. Every supported behavior must survive.
+Delete half the code without breaking anything. **Half is the ambition, not a quota**: a target that large forces out whole layers instead of trimming lines. Every supported behavior must survive.
 
 ## 1. Establish the baseline
 
