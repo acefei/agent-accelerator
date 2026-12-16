@@ -1,49 +1,51 @@
 ---
 name: flame-mantra
-description: Use for everyday refactoring, cleanup, or code-size reduction — delete dead code, collapse redundant abstractions, merge duplicate paths, and drop unused dependencies without changing behavior.
+description: Use for everyday refactoring, cleanup, simplification, or cutting code size — delete dead code, redundant abstractions, duplicate paths, and unused dependencies without changing behavior.
 ---
 
 # flame mantra
 
-Delete half the code without breaking anything. Half is the ambition, not a quota: a target that large forces out whole layers instead of trimmed lines. Preserving every supported behavior is the hard requirement.
+Delete code that does not earn its place. **Half is the ambition, not a quota**: a target that large forces out whole layers instead of trimming lines. Every supported behavior must survive.
 
-## 1. Baseline
+## 1. Establish the baseline
 
-- Audit the whole repo unless the user narrows scope. Outside the scope, list candidates instead of cutting.
-- Measure hand-written LOC, files, dependencies, and shipped bundle or binary size. Exclude generated files, lockfiles, and vendored code, and say so in the report.
-- Before editing, save the baseline to disk: tests, type check, lint, build, and user-visible output (API responses, CLI output, rendered docs). List pre-existing failures; do not hide them.
-- Missing coverage does not prove code dead: uncovered code is dead or untested. Before changing uncovered live code, add a characterization test of what it does today, and show it fails when you break the code on purpose.
+You cannot prove a cut is safe against a baseline you did not capture.
+
+- Audit the whole repo unless the user narrows scope; list out-of-scope candidates instead of cutting them.
+- Measure hand-written LOC, files, dependencies, and shipped bundle or binary size. Exclude generated files, lockfiles, and vendored code, and say what you excluded.
+- Before editing, save baseline results to disk: tests, type check, lint, build, and user-visible output (API responses, CLI output, rendered docs). Record pre-existing failures so a later batch is not blamed for them.
+- Coverage does not prove code is dead. For uncovered live code, add a characterization test of today's behavior and confirm it fails when you deliberately break the code. A deletion is only as safe as the check that catches its regression.
+- Treat finder output (dead-code finders, dependency checkers, compiler warnings) as candidates, not proof. Prefer tools already in the repo.
 
 ## 2. Go after whole layers
 
-- Start with the biggest plausible cuts: dead modules, unused dependencies or ones the stdlib covers, config and flags nobody reads, scaffolding for futures that never arrived, "just in case" paths.
+Start with the biggest plausible cuts; small trims rarely expose structure.
+
+- Target dead modules, unused dependencies (including ones the standard library replaces), config and flags nobody reads, scaffolding for futures that never arrived, and "just in case" paths.
 - Collapse pass-through layers and single-use abstractions that own no policy, lifecycle, or contract.
 - Consolidate paths only when they behave the same across supported inputs; reuse the simplest existing implementation.
-- Treat finder output (`vulture`, `knip`, `depcheck`, `deadcode`, compiler warnings) as candidates, not proof. Prefer finders already in the toolchain.
-- Before calling a path dead, trace public exports, routes, commands, jobs, packaging entry points, and build or release scripts. Check config, import side effects, generated code, dynamic imports, reflection, string-keyed registries, templates, serialized names, migrations, and external callers. Search for the name as a string, not just as a symbol.
-- Keep code when reachability or equivalence is uncertain; list it as possibly live, with the blocker.
-- Ask before deleting public API, user-visible features, migrations, or persistent data, and before changing security, legal, billing, wire-format, file-format, or schema behavior.
+- Delete whole files, functions, branches, and dependencies. Never golf lines by joining statements, stripping accurate comments, or writing clever one-liners.
+- Follow each cut through to newly unused imports, types, fixtures, config, docs, and stale comments. Regenerate generated or vendored files rather than editing them.
 
-## 3. Cut whole things, not lines
+Before calling a path dead, trace public exports, routes, commands, jobs, packaging entry points, and build or release scripts. Check config, import side effects, dynamic imports, reflection, string-keyed registries, templates, serialized names, migrations, and external callers. Search for the name as a string, not only as a symbol.
 
-- Delete whole files, functions, branches, and dependencies. Never golf: joined lines, stripped comments that are still accurate, and clever one-liners lower LOC without removing anything.
-- Follow each cut through to newly unused imports, types, fixtures, config, docs, and stale comments.
-- Never hand-edit generated or vendored files; regenerate them after removing their inputs.
-- Keep behavior changes out of cleanup. Report bugs you find; fixing them moves the baseline and hides which cut broke what.
+Keep code when reachability or equivalence is uncertain; list it as possibly live with the blocker. Ask before deleting public API, user-visible features, migrations, or persistent data, and before changing security, legal, billing, wire-format, file-format, or schema behavior.
 
-## 4. Prove it, batch by batch
+## 3. Prove behavior survives, batch by batch
 
-- Work on a branch or worktree. One concern per batch, each in its own commit whose message carries the evidence and line count, so `git revert` undoes exactly that cut. Test removals get a separate commit with the reason.
-- For each cut, state the claim with evidence: "X is unused because Y", or where its job moved.
-- After every batch, rerun the baseline. Tests, types, lint, and build must match it.
+Work on a branch or worktree. Make one concern per commit, carrying the evidence and line count in its message, so `git revert` undoes exactly that cut.
+
+- For each cut, state the claim and its evidence: "X is unused because Y", or where X's responsibility moved.
+- After every batch, rerun the baseline. Tests, type check, lint, and build must match it.
 - Compare live paths through normal entry points: outputs, errors, exit codes, defaults, side effects, ordering, retries, and compatibility with existing data and config.
-- Diff saved output byte-for-byte with `diff` or a hash, not by eye. Normalize timestamps and random IDs first.
+- Where output is diffable, compare byte for byte with `diff` or a hash, not by eye. Normalize timestamps and random IDs first.
 - Exercise runtime wiring and packaged entry points that static checks miss.
 - Review the diff. Revert any cut that changes behavior, and record why the code was live.
-- Never delete or weaken a test to make a cut pass. Remove a test only when it covers only deleted code, and say so. Update tests that touch removed internals; keep their behavior assertions.
-- Evidence is command output from this session, not reasoning. No "should", "probably", or "likely" in a result.
+- Keep cleanup behavior-neutral. Report bugs you find instead of fixing them in the same batch; a fix moves the baseline and hides which cut broke what.
+- Never delete or weaken a test to make a cut pass. Update tests that touch removed internals and keep their behavior assertions. Remove a test only when it covers only deleted code, and do that in a separate commit with the reason.
+- Evidence is command output from this session, not reasoning. "Should", "probably", and "likely" are not results.
 
-## 5. Report
+## 4. Report
 
 - Table: `area | lines before | lines after | why it was safe`, plus totals for LOC, files, and dependencies.
 - Evidence behavior survived: baseline rerun results and output diff or hash.
