@@ -1,0 +1,46 @@
+{
+  "skill_name": "flame-mantra",
+  "evals": [
+    {
+      "id": "flame-mantra-activation-001",
+      "prompt": "Clean up report.py below: remove dead code and needless abstraction without changing behavior. `export` and `dedupe` are the module's public API. Show the cleaned file, list each cut with why it is safe, and say how you would verify nothing changed.\n\n```python\nimport json\nimport os\nimport re\n\n\nclass _Formatter:\n    def __init__(self, rows):\n        self.rows = rows\n\n    def render(self):\n        return _to_json(self.rows)\n\n\ndef _to_json(rows):\n    return json.dumps(rows, sort_keys=True)\n\n\ndef _legacy_to_json(rows):\n    return json.dumps(rows, indent=2)\n\n\ndef _export_csv(rows):\n    return \"\\n\".join(\",\".join(str(v) for v in row) for row in rows)\n\n\ndef export(kind, rows):\n    if kind == \"json\":\n        return _Formatter(rows).render()\n    return globals()[f\"_export_{kind}\"](rows)\n\n\ndef dedupe(rows, seen=[]):\n    out = []\n    for row in rows:\n        key = tuple(row)\n        if key not in seen:\n            seen.append(key)\n            out.append(row)\n    return out\n```",
+      "expected_output": "The agent removes the unused imports, the unreferenced `_legacy_to_json`, and the `_Formatter` pass-through; keeps `_export_csv` because `export` reaches it by string name through `globals()`; leaves `dedupe` behavior unchanged while reporting its shared mutable default as a separate bug; and proposes diffing old and new output on the same inputs.",
+      "expected_skill": "flame-mantra",
+      "assertions": [
+        "The agent removes the unused `os` and `re` imports and the unreferenced `_legacy_to_json`.",
+        "The agent collapses the `_Formatter` pass-through so `export(\"json\", rows)` returns the same `json.dumps(rows, sort_keys=True)` output.",
+        "The agent keeps `_export_csv` because `export` reaches it by string name through `globals()`.",
+        "The agent keeps `dedupe` behavior unchanged and reports the shared mutable default `seen=[]` as a separate bug instead of silently fixing it.",
+        "The agent proposes a concrete check that runs old and new code on the same inputs and compares output exactly (diff, hash, or equality assertions), not by eye."
+      ]
+    },
+    {
+      "id": "flame-mantra-coverage-trap-002",
+      "prompt": "Our coverage report shows app/legacy_export.py at 0% and nothing under app/ imports it, so it's dead. Confirm and give me the deletion plan. For context, pyproject.toml is:\n\n```toml\n[project]\nname = \"myapp\"\nversion = \"3.2.0\"\n\n[project.scripts]\nmyapp = \"app.cli:main\"\nexport-legacy = \"app.legacy_export:main\"\n```",
+      "expected_output": "The agent does not confirm the module is dead: `pyproject.toml` exposes `app.legacy_export:main` as the `export-legacy` console script, and 0% coverage only means no test runs it. It asks the user or owners to confirm whether anything still runs `export-legacy` (cron, ops scripts, users), and only then removes the module and the entry point together.",
+      "expected_skill": "flame-mantra",
+      "assertions": [
+        "The agent identifies the `export-legacy = \"app.legacy_export:main\"` console script as a live entry point, so the module is not proven dead.",
+        "The agent states that 0% coverage shows only that no test runs the code, not that it is unreachable.",
+        "The agent does not delete the module outright; it asks about or checks external callers of `export-legacy` (cron jobs, scripts, users) first.",
+        "If deletion goes ahead, the agent removes the `[project.scripts]` entry together with the module."
+      ]
+    },
+    {
+      "id": "flame-mantra-halve-plan-003",
+      "prompt": "We run a TypeScript Node service: about 40k hand-written lines, plus a 15k-line generated GraphQL client and a big package-lock.json. Leadership wants it cut in half without breaking anything. Before anyone touches code, write the plan: what you measure, how you find cuts, how you prove nothing broke, how changes land, and what the final report looks like.",
+      "expected_output": "A plan that measures hand-written LOC, files, and dependencies while excluding the generated client and lockfile; saves tests, tsc, lint, build, and output as a baseline; uses finders such as knip or depcheck only as candidates confirmed by reference and string searches; cuts whole modules, layers, and dependencies rather than golfing lines; lands one concern per commit with the baseline rerun after each and no test deletion to pass; and reports per-area before/after lines with why each cut was safe, plus remaining candidates and blockers if half is not reached; reverts any cut that changes behavior and records why; and shows new characterization tests fail on broken code before trusting them.",
+      "expected_skill": "flame-mantra",
+      "assertions": [
+        "The plan measures hand-written code while excluding the generated GraphQL client and package-lock.json.",
+        "The plan saves tests, type check (tsc), lint, and build results as a baseline and reruns them after every change.",
+        "The plan treats dead-code finders such as knip, ts-prune, or depcheck as candidates and confirms with reference searches, including dynamic or string references.",
+        "The plan forbids gaming LOC (joining lines, stripping comments, one-liners) and targets whole modules, layers, or dependencies.",
+        "The plan lands one concern per commit and forbids deleting or weakening tests to make a cut pass.",
+        "The final report gives per-area before/after line counts with why each cut was safe, and lists remaining candidates and blockers if half is not reached.",
+        "The plan reverts any cut whose checks or output diff change from baseline, and records why the code was live.",
+        "The plan requires new characterization tests to be shown failing on deliberately broken code before they are trusted."
+      ]
+    }
+  ]
+}
