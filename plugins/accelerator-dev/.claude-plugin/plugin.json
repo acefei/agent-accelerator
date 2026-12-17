@@ -1,7 +1,7 @@
 {
   "name": "accelerator-dev",
-  "version": "1.1.1",
-  "description": "Developer skills: flame mantra refactoring, receiving code review, systematic debugging, topcoder coding rules.",
+  "version": "1.2.1",
+  "description": "Developer skills: flame mantra refactoring, GitHub PR preparation and walkthroughs, receiving code review, systematic debugging, topcoder coding rules.",
   "author": { "name": "Fei Su" },
   "repository": "https://github.com/acefei/agent-accelerator",
   "license": "MIT"

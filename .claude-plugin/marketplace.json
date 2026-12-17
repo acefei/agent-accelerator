@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Agent Accelerator plugins",
-    "version": "1.1.1"
+    "version": "1.2.1"
   },
   "plugins": [
     {
@@ -21,12 +21,12 @@
     },
     {
       "name": "accelerator-dev",
-      "description": "Developer skills: flame mantra refactoring, receiving code review, systematic debugging, topcoder coding rules.",
+      "description": "Developer skills: flame mantra refactoring, GitHub PR preparation and walkthroughs, receiving code review, systematic debugging, topcoder coding rules.",
       "source": "./plugins/accelerator-dev",
       "author": { "name": "Fei Su" },
       "category": "development",
       "license": "MIT",
-      "version": "1.1.1"
+      "version": "1.2.1"
     }
   ]
 }
