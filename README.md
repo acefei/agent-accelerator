@@ -1,5 +1,8 @@
 # agent-accelerator
 
+[![SkillEvaluator Tier 1 (PR)](https://github.com/acefei/agent-accelerator/actions/workflows/validate.yml/badge.svg?event=pull_request)](https://github.com/acefei/agent-accelerator/actions/workflows/validate.yml?query=event%3Apull_request)
+[![SkillEvaluator Tiers 2 and 3 (weekly)](https://github.com/acefei/agent-accelerator/actions/workflows/weekly.yml/badge.svg?event=schedule)](https://github.com/acefei/agent-accelerator/actions/workflows/weekly.yml?query=event%3Aschedule)
+
 A [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin marketplace.
 
 ## Plugins

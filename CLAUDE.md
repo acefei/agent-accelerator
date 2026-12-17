@@ -13,7 +13,7 @@ Add, rename, remove, or materially change a component (skill, agent, command, ho
 3. `SKILL.md` `description`: accurate and trigger-oriented.
 4. `.claude-plugin/marketplace.json`: entry matches the plugin's `plugin.json`.
 5. Versions: bump `version` in `plugin.json` and its marketplace entry, and `metadata.version` in the marketplace. Patch by default, minor for a user-visible feature, major for a breaking change.
-6. Run `claude plugin validate .` locally; it must pass. CI runs SkillEvaluator Tiers 1 and 3 for selected skills.
+6. Run `claude plugin validate .` locally; it must pass. See [Validate](#validate) for SkillEvaluator checks.
 
 Scripts are payload for a skill, command, or hook. They get no README row.
 
@@ -38,6 +38,7 @@ Wrong values cause install or validation errors.
 ## Validate
 
 - `claude plugin validate .`, and `uvx --from skillevaluator==1.4.0 skillevaluator tier1 plugins/<plugin>/skills/<skill> --no-llm` per changed skill.
-- CI (`validate.yml`) runs Tier 1 as a gate and Tier 3 (Docker, `NVIDIA_API_KEY`, skipped on fork PRs) as advisory activation checks.
-- Keep `evals/evals.json` cases answer-only: a case that asks the agent to run `herdr`, `ssh` or `gh` makes the run "environment invalid".
+- PRs (`validate.yml`), including forks, gate only on Tier 1 without an LLM, for each skill with any added, modified or deleted file under `plugins/*/skills/<skill>/`. Skills the PR removes are skipped.
+- On Mondays at 02:17 UTC, `weekly.yml` runs Tier 2 deduplication and Tier 3 live evaluations on all default-branch skills with `NVIDIA_API_KEY`. Tier 3 runs one case per skill with OpenCode in Docker. Failed checks or failed with-skill cases fail the weekly run, not PRs. Activation is reported separately.
+- Let `--autopilot` generate a starter case on the runner. Do not commit generated cases. Only add a curated `evals/evals.json` for a repeatable regression test. Keep it answer-only so it does not require tools missing from Docker.
 - Tier 3 model forms: `--agent-model opencode=nvidia/nvidia/nemotron-3-ultra-550b-a55b`, `SKILL_EVAL_LLM_MODEL=nvidia/nemotron-3-ultra-550b-a55b`.

@@ -1,0 +1,9 @@
+version: 2
+rules:
+  - id: TM3
+    path: SKILL.md
+    message: '*Authentication=no*'
+    reason: >-
+      Intentional OpenSSH hardening disables password and keyboard-interactive
+      authentication; public-key authentication and strict host-key checking
+      remain required.

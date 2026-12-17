@@ -1,15 +1,21 @@
 ---
 name: herdr-router
-description: Herdr workspace, space, tab and pane work - create or control them, start, message or wait on an agent in one, run a command in another terminal. Picks the herdr TUI or the desktop app (herdr-app, hc) and reads that product's manual.
+description: Use for Herdr (TUI, herdr-app, hc) to create or control workspaces, spaces, tabs and panes, run commands in another terminal, or start, message or wait for agents.
 ---
 
 # Herdr router
 
-Herdr is two products with different commands, IDs and manuals. Name the product first, then take every command
-from its manual (its binary prints the one for the installed version). The TUI says workspace; the desktop app says
-space. A bare "create a workspace" asks for a new workspace or space, not a pane.
+## Purpose
 
-## 1. Detect
+Route the request to the right Herdr product. The TUI and desktop app use different commands and IDs.
+
+## Prerequisites
+
+Take every command from the installed product's own CLI manual, not from the other product.
+
+## Instructions
+
+Run the environment check first. Name the product, then read its manual in full once per session.
 
 ```bash
 printf 'HERDR_ENV=%s HC_TERMINAL_ID=%s\n' "${HERDR_ENV:-}" "${HC_TERMINAL_ID:-}"
@@ -20,11 +26,11 @@ printf 'HERDR_ENV=%s HC_TERMINAL_ID=%s\n' "${HERDR_ENV:-}" "${HC_TERMINAL_ID:-}"
 | `HERDR_ENV=1` | herdr TUI | `herdr --skill`. Targets are `--current` and IDs such as `w1`, `w1:t1`, `w1:p1`. |
 | `HC_TERMINAL_ID` set | Herdr desktop app | `herdr-app --skill` (spaces, tabs, panes) and `hc --skill` (terminals and agents). `$HC_TERMINAL_ID` is your address, not a pane ID. |
 | both | ambiguous | Ask the user which one. |
-| neither | outside both: tmux, a plain terminal, a background job | Section 2. |
+| neither | outside both: tmux, a plain terminal, a background job | Check both servers below. |
 
-Done when one product is named and its manual read in full, once per session.
+Before reporting a new terminal running, read its state with `hc get`, `hc read` or `herdr agent get`.
 
-## 2. Outside both
+### Outside both
 
 Look with these two read-only commands. A bare `herdr` or `herdr-app` opens the UI.
 
@@ -33,16 +39,23 @@ herdr status          # the TUI server: running or not
 herdr-app status      # the desktop app: the running window's layout
 ```
 
-- Exactly one is running: that is the product. Say which, then read its manual (section 1).
+- Exactly one is running: that is the product. Say which, then read its manual.
 - Both or neither: ask the user.
 - The terminal's owner sets `HERDR_ENV` and `HC_*`. A launcher around the agent (for example `secrets exec`) passes them through, so a missing variable means the agent did not start inside Herdr; say so, leave them unset.
 
-## 3. Gotchas
+## Examples
+
+- "Create a workspace": create a workspace in the TUI or a space in the desktop app, not a pane.
+- "Message the agent in the next pane": resolve the destination from the current layout, not from the sender's terminal ID.
+
+## Limitations
 
 - A new space or tab needs no new clone or worktree; reuse the current task's checkout. When isolation is needed,
   prepare a worktree with plain Git and pass its path explicitly as the product's folder argument, never Herdr's default worktree directory; if that is not possible, ask before proceeding. Keep the original checkout's branch, index and changes.
-- Done means observed: read the new terminal's state (`hc get`, `hc read`, `herdr agent get`) before reporting it
-  running.
 - Remote writes, including remote agent launches, need confirmation of target and effects first.
-- A new agent may stop at a "trust this folder" dialog: report it and wait.
 - Close only what you created. The server, the core and the app keep running.
+
+## Troubleshooting
+
+- If a status or manual command fails, report the error. A missing CLI does not prove the other product is running.
+- A new agent may stop at a "trust this folder" dialog: report it and wait.

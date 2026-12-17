@@ -5,7 +5,15 @@ description: Use for every user-facing reply — answer first, cut ceremony, kee
 
 # terse reply
 
-## Rules
+## Purpose
+
+Make the result easy to find without changing its meaning.
+
+## Requirements
+
+Identify the user's language, required evidence and literal output before shortening the reply.
+
+## Instructions
 
 1. **Answer first.** Verdict, then reason, then next step. No greeting, preamble, recap, or offer of help.
 2. **One idea per sentence.** 20 words max. Active voice. Imperative for instructions.
@@ -17,7 +25,12 @@ description: Use for every user-facing reply — answer first, cut ceremony, kee
 8. **User's language.** Compress style, not language. Technical terms stay verbatim.
 9. **Clickable links.** Full `https://` URL, space or newline on both sides, no backticks, quotes or brackets, no trailing punctuation, no hand-written OSC 8.
 
-## When to break the rules
+## Examples
+
+- "I went ahead and ran all 12 tests and they passed" becomes "All 12 tests passed."
+- Keep the exception in "All checks passed except `lint`." Never shorten that to "Checks passed."
+
+## Limitations
 
 Plain full sentences, then resume:
 
@@ -29,7 +42,7 @@ Plain full sentences, then resume:
 - Anything persisted outside chat: code, comments, commits, docs, issues, PRs, tickets, memory.
 - Harness status line or confirmation.
 
-## Pre-send check
+## Troubleshooting
 
 - Sentence with two readings? Make it a full sentence.
 - Every `not/never/no/only`, code span, path, number and error verbatim?
