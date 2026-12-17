@@ -5,7 +5,7 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 | Skill | Use when |
 |-------|----------|
 | `flame-mantra` | Everyday refactoring: deleting dead code, redundant abstractions, and unused dependencies without changing behavior. |
-| `gh-pr-handoff` | Explaining your existing PR to reviewers, or preparing changes and creating or reusing a PR with a reviewer walkthrough. |
+| `gh-review-artifact` | Explaining your existing PR to reviewers, or preparing changes and creating or reusing a PR with a reviewer walkthrough. |
 | `systematic-debugging` | Finding root cause of host or guest crashes, hangs, and performance regressions. |
 | `receiving-code-review` | Evaluating review feedback before implementing it. |
 | `topcoder` | Coding, CLI, UI, and product rules: correctness, complexity, edge cases, simplicity, and craft. |
@@ -16,12 +16,12 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 claude plugin install accelerator-dev@agent-accelerator
 ```
 
-## PR handoff
+## PR review artifacts
 
 ```text
-/accelerator-dev:gh-pr-handoff https://github.com/OWNER/REPO/pull/123
-/accelerator-dev:gh-pr-handoff create a PR for these changes
-/accelerator-dev:gh-pr-handoff open a draft PR against release/2
+/accelerator-dev:gh-review-artifact https://github.com/OWNER/REPO/pull/123
+/accelerator-dev:gh-review-artifact create a PR for these changes
+/accelerator-dev:gh-review-artifact open a draft PR against release/2
 ```
 
 For an existing PR, add `local only` to skip the publishing offer. A missing URL never implies permission to open a PR.

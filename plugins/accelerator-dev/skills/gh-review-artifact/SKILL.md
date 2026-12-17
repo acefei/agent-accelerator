@@ -1,9 +1,9 @@
 ---
-name: gh-pr-handoff
+name: gh-review-artifact
 description: Use when authors want to explain an existing GitHub PR to reviewers or prepare changes for review. On request, create or reuse a PR and generate its walkthrough.
 ---
 
-# Hand off a GitHub PR to reviewers
+# Prepare a GitHub PR review artifact
 
 Help the author show reviewers what changed, where to start, and what to check. If the intent is unclear, ask whether the user is preparing their own PR or reviewing someone else's. For the latter, leave this workflow without generating or publishing a walkthrough.
 
