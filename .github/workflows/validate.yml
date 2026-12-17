@@ -30,6 +30,7 @@ jobs:
           git diff --name-only -z --no-renames "$BASE_SHA...$HEAD_SHA" -- \
             ':(glob)plugins/*/skills/*/**' \
             ':(literal).github/skillspector-baselines/safe-ssh-exec.yaml' \
+            ':(literal).github/skillevaluator-policy.yaml' \
             > "$RUNNER_TEMP/changed-paths"
           declare -A seen=()
           while IFS= read -r -d '' path; do
@@ -42,6 +43,17 @@ jobs:
               printf '%s\0' "$skill"
             fi
           done < "$RUNNER_TEMP/changed-paths" > "$RUNNER_TEMP/changed-skills"
+          policy=.github/skillevaluator-policy.yaml
+          if ! git diff --quiet "$BASE_SHA...$HEAD_SHA" -- "$policy"; then
+            while IFS= read -r -d '' manifest; do
+              [[ $manifest =~ ^plugins/[^/]+/skills/[^/]+/SKILL\.md$ ]] || continue
+              skill=${manifest%/SKILL.md}
+              [[ -z ${seen[$skill]:-} ]] || continue
+              seen[$skill]=1
+              printf '%s\0' "$skill" >> "$RUNNER_TEMP/changed-skills"
+            done < <(git ls-tree -r --name-only -z "$HEAD_SHA" -- \
+              plugins)
+          fi
           baseline=.github/skillspector-baselines/safe-ssh-exec.yaml
           skill=plugins/accelerator-core/skills/safe-ssh-exec
           if ! git diff --quiet "$BASE_SHA...$HEAD_SHA" -- "$baseline" &&
@@ -73,7 +85,8 @@ jobs:
               baseline_args+=(--skillspector-baseline "$GITHUB_WORKSPACE/.github/skillspector-baselines/safe-ssh-exec.yaml")
             fi
             if ! uvx --from skillevaluator==1.4.0 skillevaluator tier1 "$skill" \
-              --no-llm --report cli,json,html,github "${baseline_args[@]}" \
+              --no-llm --policy "$GITHUB_WORKSPACE/.github/skillevaluator-policy.yaml" \
+              --report cli,json,html,github "${baseline_args[@]}" \
               --output-dir "$RUNNER_TEMP/skill-validation/$skill"; then
               result=FAIL
               failed=1

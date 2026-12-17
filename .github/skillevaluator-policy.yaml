@@ -1,0 +1,2 @@
+severity_overrides:
+  SCHEMA.author_missing: info
