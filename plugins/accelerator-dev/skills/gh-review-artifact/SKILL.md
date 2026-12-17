@@ -51,9 +51,13 @@ Save one new, private, self-contained `.html` file in an approved local reports 
 
 Use one scrollable page with a short table of contents, readable headings, responsive inline CSS and `<pre><code>` for whitespace-sensitive excerpts. Escape untrusted text. Use no scripts, remote assets, secrets, private local paths or raw logs in the document. Check the saved file opens, examples agree with the source, and links point to the reviewed revisions. Keep the local copy in every outcome.
 
+## Show the local report first
+
+After saving, show the report to the user before any publication step. Return its absolute path and SHA-256, and open it in their browser when one is available (`open` on macOS, `xdg-open` on Linux). Let the user read it and request changes; regenerate a new file for each revision.
+
 ## Decide whether to offer publication
 
-After saving, return the absolute report path. Stop for a local-only request or incomplete evidence. If the preview is known to be disabled, use the reminder below. Otherwise set `pr_url` to the verified canonical URL and run this read-only check:
+Stop for a local-only request or incomplete evidence. If the preview is known to be disabled, use the reminder below. Otherwise set `pr_url` to the verified canonical URL and run this read-only check:
 
 ```sh
 : "${pr_url:?Missing PR URL}"
@@ -74,7 +78,7 @@ fi
 
 ## Publish only after explicit confirmation
 
-Never publish without asking the user first, even when the extension and preview are ready. Show the exact PR URL, head commit, artifact name (`gh-pr-walkthrough`), create/update action, and complete outgoing HTML or exact update diff. Ask once: **Publish this walkthrough to the PR's Artifacts tab?** Default to no. A decline, no answer or no interactive user ends the task locally.
+Never publish without asking the user first, even when the extension and preview are ready. Publish only the exact local file the user has seen. Show the exact PR URL, head commit, artifact name (`gh-pr-walkthrough`), create/update action, the shown file's path and SHA-256, and for an update the diff from the current artifact. Ask once: **Publish this walkthrough to the PR's Artifacts tab?** Default to no. A decline, no answer or no interactive user ends the task locally.
 
 After approval, recheck the revisions, target artifact and report bytes. If any changed, stop and obtain fresh approval for a refreshed preview. Only then run once, with `head_oid` set to the full reviewed head and `report` to the verified HTML file:
 
