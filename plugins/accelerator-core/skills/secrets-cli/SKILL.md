@@ -1,22 +1,32 @@
 ---
 name: secrets-cli
-description: Look up credentials in the local `secrets` CLI (sops + age) before asking the user. Use when a task needs a token, password, API key, or login; on 401/403 or a missing `.env` value; or to store, list, search, or inject a secret. Inject with `secrets exec`.
+description: Use when a token, password, API key, login or `.env` value is needed, on 401/403, or to store, list, search or inject credentials with the local `secrets` CLI.
+license: MIT
+metadata:
+  author: Fei Su
+  tags: credentials
 ---
 
 # Secrets CLI
 
-> **Ask the store first. Ask the user last.**
+## Purpose
 
-## Phase 0 - Check the store
+Ask the local store first. Ask the user last. Pass credentials to the command, never through chat.
+
+## Prerequisites
+
+Check that `secrets` and its encrypted store are available:
 
 ```bash
-command -v secrets            # not found -> see "If the CLI is missing"
+command -v secrets            # not found -> see Troubleshooting
 secrets list                  # one name per line; non-zero if key/store missing
 ```
 
 `secrets list` failing means no store or no key, not "no secrets". Report which.
 
-## Phase 1 - Find the name
+## Instructions
+
+### Phase 1 - Find the name
 
 Names are env-var style (`GITHUB_TOKEN`). Search before concluding a credential is absent:
 
@@ -26,7 +36,7 @@ secrets search 'jira|atlassian'    # regex over NAMES only, case-insensitive
 
 Try aliases (`GH_TOKEN` vs `GITHUB_TOKEN`) first.
 
-## Phase 2 - Use the value without exposing it
+### Phase 2 - Use the value without exposing it
 
 | Situation | Command |
 |---|---|
@@ -45,18 +55,22 @@ secrets get TOKEN > /tmp/token                             # plaintext on disk
 
 See `secrets --help` and `secrets exec --help`. Commands: `init list get set delete search export exec`.
 
-## Phase 3 - Only now, ask the user
+### Phase 3 - Only now, ask the user
 
 If the name is absent, say what is missing and what it is for. The user runs `secrets set NAME` themselves
 (hidden prompt), then continue with Phase 2. Never ask them to paste the value. If they paste one anyway, use it,
 say it is now in the transcript, and suggest they rotate it.
 
-## If the CLI is missing
+## Examples
 
-Say it is missing; the user installs it (`utility/secrets` in [dotfiles-mise](https://github.com/acefei/dotfiles-mise); needs `sops`, `age`, `jq`, which `mise` supplies). No plaintext fallback.
+For a 401 from Jira, search `secrets search 'jira|atlassian'` for matching names. If a name matches the client's expected variable, retry the read with `secrets exec -- <cmd>`.
 
-## Never
+## Troubleshooting
 
-- Print, log or write a secret value, or pass one as a command-line argument. Never print the key.
-- Read the age key (`$SOPS_AGE_KEY_FILE`).
-- Commit the store (`$SECRETS_FILE`, encrypted, default in `~/.config/mise/`) or the key (`$SOPS_AGE_KEY_FILE`, default `~/.config/mise/age.txt`) without checking which one you have.
+If the CLI is missing, say so. The user installs `utility/secrets` from [dotfiles-mise](https://github.com/acefei/dotfiles-mise) with `sops`, `age` and `jq` supplied by `mise`. No plaintext fallback.
+
+## Limitations
+
+- Never print, log or write a secret value, or pass one as a command-line argument.
+- Never read, print or commit the age key (`$SOPS_AGE_KEY_FILE`, default `~/.config/mise/age.txt`).
+- Before staging the encrypted store (`$SECRETS_FILE`, default in `~/.config/mise/`), verify the path is the store, not the key.
