@@ -1,0 +1,88 @@
+name: SkillEvaluator Tiers 2 and 3 (weekly)
+
+on:
+  schedule:
+    - cron: '17 2 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-evaluator-nvidia-api
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          enable-cache: false
+
+      - name: Check every skill for redundancy and run live evaluations
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          SKILL_EVAL_EMBEDDING_PROVIDER: nv_build
+          SKILL_EVAL_LLM_PROVIDER: nv_build
+          SKILL_EVAL_LLM_MODEL: nvidia/nemotron-3-ultra-550b-a55b
+        run: |
+          : "${NVIDIA_API_KEY:?Set the NVIDIA_API_KEY repository secret}"
+          shopt -s nullglob
+          manifests=(plugins/*/skills/*/SKILL.md)
+          if ((${#manifests[@]} == 0)); then
+            echo '::error::No skills found'
+            exit 1
+          fi
+
+          evaluator=(uvx --from 'skillevaluator[tier2,tier3]==1.4.0' skillevaluator)
+          printf '| Skill | Tier 2 | Tier 3 (cases, activation) |\n|---|---|---|\n' >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for manifest in "${manifests[@]}"; do
+            skill=${manifest%/SKILL.md}
+            name=${skill##*/}
+            out="$RUNNER_TEMP/skill-validation/$skill"
+            printf '::group::%q\n' "$skill"
+            tier2=PASS
+            "${evaluator[@]}" tier2 "$skill" --report cli,json,html --output-dir "$out/tier2" || tier2=FAIL
+
+            tier3=FAIL
+            if "${evaluator[@]}" tier3 evaluate "$skill" --autopilot \
+              --agents opencode --env-mode docker \
+              --n-attempts 1 --n-concurrent 1 --max-cases 1 \
+              --agent-model "opencode=nvidia/$SKILL_EVAL_LLM_MODEL" \
+              --evaluated-source-repository "$GITHUB_REPOSITORY" \
+              --evaluated-source-revision "$GITHUB_SHA" \
+              --results-dir "$out/tier3"; then
+              # A successful CLI exit means execution completed, not that the cases passed.
+              summary="$out/tier3/$name/latest/opencode/with-skill/summary.json"
+              tier3=$(jq -er '
+                .pass_at_k as $p |
+                select(($p.total_cases | type) == "number" and $p.total_cases > 0) |
+                (if .execution_status == "succeeded" and $p.passed_cases == $p.total_cases
+                 then "PASS" else "FAIL" end) +
+                " (\($p.passed_cases)/\($p.total_cases), \(.skill_activation.status))"
+              ' "$summary") || tier3='FAIL (missing or invalid summary)'
+            fi
+            echo '::endgroup::'
+            printf '| %q | %s | %s |\n' "$skill" "$tier2" "$tier3" >> "$GITHUB_STEP_SUMMARY"
+            [[ $tier2 == PASS && $tier3 == PASS* ]] || failed=1
+          done
+          exit "$failed"
+
+      - name: Upload reports and summaries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-skill-evaluation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/skill-validation/**/tier2/*
+            ${{ runner.temp }}/skill-validation/**/tier3/*/latest/report.html
+            ${{ runner.temp }}/skill-validation/**/tier3/*/latest/opencode/*/summary.json
+          if-no-files-found: warn
+          retention-days: 14
