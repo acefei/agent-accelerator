@@ -55,9 +55,7 @@ Build a mental model, not a file tour: enough for a senior engineer to predict b
 
 Use one scrollable page with a short table of contents, readable headings, responsive inline CSS and `<pre><code>` for whitespace-sensitive excerpts. Escape untrusted text. Use no scripts, remote assets, secrets, private local paths or raw logs in the document. Check the saved file opens, examples agree with the source, and links point to the reviewed revisions. Keep the local copy in every outcome.
 
-## Show the local report first
-
-After saving, show the report to the user before any publication step. Return its absolute path and SHA-256, and open it in their browser when one is available (`open` on macOS, `xdg-open` on Linux). Let the user read it and request changes; regenerate a new file for each revision.
+After saving, show the report before any publication step: return its absolute path and SHA-256, and open it in the user's browser when one is available (`open` on macOS, `xdg-open` on Linux). Let the user read it and request changes; regenerate a new file for each revision.
 
 ## Decide whether to offer publication
 
