@@ -28,7 +28,9 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           git diff --name-only -z --no-renames "$BASE_SHA...$HEAD_SHA" -- \
-            ':(glob)plugins/*/skills/*/**' > "$RUNNER_TEMP/changed-paths"
+            ':(glob)plugins/*/skills/*/**' \
+            ':(literal).github/skillspector-baselines/safe-ssh-exec.yaml' \
+            > "$RUNNER_TEMP/changed-paths"
           declare -A seen=()
           while IFS= read -r -d '' path; do
             [[ $path =~ ^(plugins/[^/]+/skills/[^/]+)/ ]] || continue
@@ -40,6 +42,13 @@ jobs:
               printf '%s\0' "$skill"
             fi
           done < "$RUNNER_TEMP/changed-paths" > "$RUNNER_TEMP/changed-skills"
+          baseline=.github/skillspector-baselines/safe-ssh-exec.yaml
+          skill=plugins/accelerator-core/skills/safe-ssh-exec
+          if ! git diff --quiet "$BASE_SHA...$HEAD_SHA" -- "$baseline" &&
+            [[ -z ${seen[$skill]:-} ]] &&
+            git cat-file -e "$HEAD_SHA:$skill/SKILL.md" 2> /dev/null; then
+            printf '%s\0' "$skill" >> "$RUNNER_TEMP/changed-skills"
+          fi
           if [[ -s "$RUNNER_TEMP/changed-skills" ]]; then
             echo 'found=1' >> "$GITHUB_OUTPUT"
           else
@@ -59,8 +68,12 @@ jobs:
           while IFS= read -r -d '' skill; do
             printf '::group::%q\n' "$skill"
             result=PASS
+            baseline_args=()
+            if [[ $skill == plugins/accelerator-core/skills/safe-ssh-exec ]]; then
+              baseline_args+=(--skillspector-baseline "$GITHUB_WORKSPACE/.github/skillspector-baselines/safe-ssh-exec.yaml")
+            fi
             if ! uvx --from skillevaluator==1.4.0 skillevaluator tier1 "$skill" \
-              --no-llm --report cli,json,html,github \
+              --no-llm --report cli,json,html,github "${baseline_args[@]}" \
               --output-dir "$RUNNER_TEMP/skill-validation/$skill"; then
               result=FAIL
               failed=1

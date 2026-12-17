@@ -1,10 +1,6 @@
 ---
 name: safe-ssh-exec
 description: Use for all remote commands and file edits over SSH, including those run by other skills. Not for local-only work.
-license: MIT
-metadata:
-  author: Fei Su <1448772+acefei@users.noreply.github.com>
-  tags: ssh
 ---
 
 # Safe SSH Exec
