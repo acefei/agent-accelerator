@@ -3,7 +3,7 @@ name: herdr-router
 description: Use for Herdr (TUI, herdr-app, hc) to create or control workspaces, spaces, tabs and panes, run commands in another terminal, or start, message or wait for agents.
 license: MIT
 metadata:
-  author: Fei Su
+  author: Fei Su <1448772+acefei@users.noreply.github.com>
   tags: herdr
 ---
 

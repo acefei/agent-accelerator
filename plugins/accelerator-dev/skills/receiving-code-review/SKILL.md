@@ -3,7 +3,7 @@ name: receiving-code-review
 description: Evaluate review feedback before implementing. Use when feedback is unclear, questionable, or conflicts with the codebase.
 license: MIT
 metadata:
-  author: Fei Su (adapted from Jesse Vincent)
+  author: Fei Su (adapted from Jesse Vincent) <1448772+acefei@users.noreply.github.com>
   tags: code-review
 ---
 
