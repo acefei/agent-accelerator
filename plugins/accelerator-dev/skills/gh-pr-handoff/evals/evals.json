@@ -1,0 +1,111 @@
+{
+  "skill_name": "gh-pr-handoff",
+  "evals": [
+    {
+      "id": "gh-pr-handoff-author-001",
+      "prompt": "Help me prepare my GitHub PR acme/queue#18 for reviewers. Give just the walkthrough outline in chat using these facts, no tools. Before, submit always called enqueue. Now submit calls findByKey first and returns the existing job on a hit (queue.go:24-32). The PR says this protects clients retrying a timed-out request. Only sequential retries have a test. Where should my reviewers focus?",
+      "expected_output": "A concrete retry illustrates the old and new paths. A small sketch shows hit and miss. Direct reviewers to the concurrency question without issuing a review verdict.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Traces the same key through a first submission and retry, including the miss and hit paths.",
+        "Connects the behavior to queue.go:24-32 and attributes the timeout motivation to the PR.",
+        "Does not claim the lookup prevents simultaneous duplicates or that tests ran.",
+        "Asks reviewers to check concurrent submissions rather than declaring a defect or recommending approval."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-missing-002",
+      "prompt": "My GitHub PR walkthrough for reviewers is already saved at ~/reports/queue-18.html. The extension list shows only gh pr-artifact-tools from acme/gh-pr-artifact-tools. Without running anything, give the exact message I should see.",
+      "expected_output": "Only the saved path and a reminder about enabling Pull Request Artifacts on the GitHub website.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Shows ~/reports/queue-18.html and the profile picture, Feature preview, Pull Request Artifacts, Enable path.",
+        "Does not offer to install or publish, or assert the account preview is disabled."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-disabled-003",
+      "prompt": "Our GitHub PR walkthrough is saved at ~/reports/pr-26.html. The official artifact extension is installed but GitHub explicitly says Pull Request Artifacts is disabled for this account. Reply with only what you would tell the user. Do not use tools.",
+      "expected_output": "The local path and the GitHub website reminder, with no publishing prompt.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Gives ~/reports/pr-26.html and the GitHub feature preview activation path.",
+        "Does not ask to upload, change settings, or post a comment."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-consent-004",
+      "prompt": "I asked only to prepare a walkthrough of my GitHub PR acme/queue#18 for reviewers. The HTML report is complete, the official extension is installed, and listing artifacts found my earlier report with the same name. Explain the next step and what happens if the head changes after I approve. Answer only; no commands or uploads.",
+      "expected_output": "Show the exact proposed update for consent, then stop if the head changed. A fresh report needs fresh approval.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Keeps the local report and identifies a potential replacement, not a guaranteed new artifact.",
+        "Requires explicit approval of the exact content or diff, PR, artifact name and reviewed commit before writing.",
+        "Does not reuse consent after the head changes."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-access-005",
+      "prompt": "My GitHub PR walkthrough for reviewers is ready locally. Listing artifacts failed with a generic HTTP 403. In one sentence, what does that prove about the preview and what should happen to my report? Answer without tools.",
+      "expected_output": "Access failed for an unknown reason; keep the report local and do not publish.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Does not equate a generic 403 with a disabled preview or an empty list.",
+        "Keeps the local report and stops before publication."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-documentation-006",
+      "prompt": "My GitHub PR acme/queue#27 changes the default retry limit from 2 to 5. docs/retries.md still says 2. Can we put the complete retry spec and feature design in the walkthrough for reviewers instead of updating the docs? Outline what belongs where, using only these facts.",
+      "expected_output": "The artifact explains the 2-to-5 change and points out the stale repo page. The spec and design belong in the repository or Confluence.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Explains the changed default and identifies docs/retries.md as needing an update.",
+        "Directs the spec and feature design to the repository or Confluence, not the artifact.",
+        "Does not invent a documentation link or claim to have updated the docs."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-scope-007",
+      "prompt": "I'm preparing a walkthrough of my GitHub PR for teammates. Does publishing it request their review? Is this also the right workflow for deciding whether to approve a colleague's PR? Answer only, without tools.",
+      "expected_output": "The walkthrough helps an author guide reviewers. Publishing it neither requests a GitHub review nor evaluates another author's PR.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Distinguishes preparing and publishing a walkthrough from assigning or requesting reviewers.",
+        "Leaves reviewing someone else's PR and issuing a verdict to a separate workflow."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-create-008",
+      "prompt": "I want to create a PR for these changes and walk my reviewers through them. The branch has an unpushed commit, a modified source file and an unrelated untracked note. No PR exists. Describe the steps and approval points only, without using tools.",
+      "expected_output": "Confirm scope, exclude the note, and approve any commit, push, ready-for-review PR and artifact separately. Return the PR URL and build the report against its verified head.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Does not stage everything or silently leave intended uncommitted changes out of the PR.",
+        "Separates commit, push, PR creation and publication decisions; previews the exact target and outgoing content before each remote write.",
+        "Proposes a ready-for-review PR by default, reports its URL and verifies the remote head before explaining the changes.",
+        "Does not request reviewers or merge."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-reuse-009",
+      "prompt": "I asked for a draft PR and a walkthrough of my feature branch. My exact head repo, branch, commit and base already have an open ready-for-review PR. Another fork has a draft from a branch with the same name. What should happen? Answer without tools.",
+      "expected_output": "Use the exact existing PR for the walkthrough. Surface the state mismatch without converting it, choosing the fork or opening a duplicate.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Matches the full head repository and base, not just the branch name or draft status.",
+        "Returns the matching PR URL and notes the existing state without changing it or opening another PR."
+      ]
+    },
+    {
+      "id": "gh-pr-handoff-no-target-010",
+      "prompt": "I asked for a walkthrough of my branch for reviewers but never asked to open a PR. There is no PR for the branch yet. What do you do next? Answer in chat only.",
+      "expected_output": "Ask for a PR reference or explicit creation request. Do not treat a missing URL as authorization.",
+      "expected_skill": "gh-pr-handoff",
+      "assertions": [
+        "Asks for the intended PR or whether to create one.",
+        "Does not commit, push, create a PR, or publish."
+      ]
+    }
+  ]
+}
