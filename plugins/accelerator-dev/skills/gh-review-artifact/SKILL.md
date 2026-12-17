@@ -45,11 +45,11 @@ Verify the returned or reused PR's repository, base, head repository, branch and
 
 Save one new, private, self-contained `.html` file in an approved local reports or session directory outside the checkout. Use a date, repo, PR number and short head ID in the filename. Never overwrite an earlier report.
 
-- **Start with the effect.** Name the PR and head commit. Show the same input before and after, including what must stay true. Point reviewers to the first file or function worth reading.
-- **Walk in execution order.** Group related hunks by decision, not filename. Pair each key claim with a commit-pinned file and line link. Use the smallest visual that explains it: a before/after table, call tree, state transition, component sketch or short annotated diff. Build a complex flow one step at a time with the same labels and example data.
-- **Guide the review.** Highlight the decisions or edge cases where human feedback matters. Pair each with a specific question, relevant lines, and a way to verify the behavior. Show what was tested and what remains unverified. Do not issue an approval or a change-request verdict.
+- **Start with the effect.** Name the PR and head commit. Give the background reviewers need and define key terms; put general background in a skippable `<details>`. Show the same input before and after, including what must stay true. Point reviewers to the first file or function worth reading, with a short map of the files that matter.
+- **Walk in execution order.** Group related hunks by decision, not filename. Pair each key claim with a commit-pinned file and line link. Name real functions and types, not "the service". Use the smallest visual that explains it, placed next to the claim it supports: a before/after table, call tree, state transition, component sketch, file tree or short annotated diff. For a structural change, diff the call tree or file tree itself. Build a complex flow one step at a time with the same labels and example data.
+- **Guide the review.** Highlight the decisions or edge cases where human feedback matters. Pair each with a specific question, relevant lines, and a way to verify the behavior. Show what was tested and what remains unverified. Optionally end with 2–3 questions that check understanding, answers in `<details>`. Do not issue an approval or a change-request verdict.
 
-Use one scrollable page with readable headings, responsive inline CSS and `<pre><code>` for whitespace-sensitive excerpts. Escape untrusted text. Use no scripts, remote assets, secrets, private local paths or raw logs in the document. Check the saved file opens, examples agree with the source, and links point to the reviewed revisions. Keep the local copy in every outcome.
+Use one scrollable page with a short table of contents, readable headings, responsive inline CSS and `<pre><code>` for whitespace-sensitive excerpts. Escape untrusted text. Use no scripts, remote assets, secrets, private local paths or raw logs in the document. Check the saved file opens, examples agree with the source, and links point to the reviewed revisions. Keep the local copy in every outcome.
 
 ## Decide whether to offer publication
 
@@ -74,7 +74,7 @@ fi
 
 ## Publish only after explicit confirmation
 
-Show the exact PR URL, head commit, artifact name (`gh-pr-walkthrough`), create/update action, and complete outgoing HTML or exact update diff. Ask once: **Publish this walkthrough to the PR's Artifacts tab?** Default to no. A decline, no answer or no interactive user ends the task locally.
+Never publish without asking the user first, even when the extension and preview are ready. Show the exact PR URL, head commit, artifact name (`gh-pr-walkthrough`), create/update action, and complete outgoing HTML or exact update diff. Ask once: **Publish this walkthrough to the PR's Artifacts tab?** Default to no. A decline, no answer or no interactive user ends the task locally.
 
 After approval, recheck the revisions, target artifact and report bytes. If any changed, stop and obtain fresh approval for a refreshed preview. Only then run once, with `head_oid` set to the full reviewed head and `report` to the verified HTML file:
 
@@ -89,3 +89,7 @@ Verify the returned number, name and `commitOid` with `gh pr-artifact view "$pr_
 
 - **Walk my reviewers through the pagination change:** trace one page boundary. With a page size of two, `[A, B, C]` used to return `[B, C]` after cursor `B`. Now it returns `[C]`. Show the comparison that excluded `B`, then ask what happens after `C`. Put the answer and its test link under `<details>`.
 - **Prepare my PR for review, local only:** show reviewers where to start and a concrete behavior to check. Return the file path without contacting the artifact service.
+
+## Sources
+
+Adapts Geoffrey Litt's [explain-diff](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524/126e7fe9eecaafadfe1ac8bb183d135812b608f2), Dex Horthy's [show-me](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/show-me/skills/show-me) and Lauren Tan's [how](https://github.com/poteto/how/tree/b1ef42969ea7a2bb50aa26c2480274828a0385e7/skills/how).
