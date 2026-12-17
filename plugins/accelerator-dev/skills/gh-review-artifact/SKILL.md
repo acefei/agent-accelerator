@@ -94,4 +94,3 @@ Verify the returned number, name and `commitOid` with `gh pr-artifact view "$pr_
 ## Examples
 
 - **Walk my reviewers through the pagination change:** trace one page boundary. With a page size of two, `[A, B, C]` used to return `[B, C]` after cursor `B`. Now it returns `[C]`. Show the comparison that excluded `B`, then ask what happens after `C`. Put the answer and its test link under `<details>`.
-- **Prepare my PR for review, local only:** show reviewers where to start and a concrete behavior to check. Return the file path without contacting the artifact service.
