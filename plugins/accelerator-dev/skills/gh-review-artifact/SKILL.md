@@ -94,6 +94,12 @@ Verify the returned number, name and `commitOid` with `gh pr-artifact view "$pr_
 - **Walk my reviewers through the pagination change:** trace one page boundary. With a page size of two, `[A, B, C]` used to return `[B, C]` after cursor `B`. Now it returns `[C]`. Show the comparison that excluded `B`, then ask what happens after `C`. Put the answer and its test link under `<details>`.
 - **Prepare my PR for review, local only:** show reviewers where to start and a concrete behavior to check. Return the file path without contacting the artifact service.
 
-## Sources
+## Design principles
 
-Adapts Geoffrey Litt's [explain-diff](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524/126e7fe9eecaafadfe1ac8bb183d135812b608f2), Dex Horthy's [show-me](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/show-me/skills/show-me) and Lauren Tan's [how](https://github.com/poteto/how/tree/b1ef42969ea7a2bb50aa26c2480274828a0385e7/skills/how).
+Help reviewers build a usable mental model, not just scan a list of changed files. Begin with the visible effect and a small example; add only the background needed to make that example make sense. Then follow it through the real code path, showing how each decision changes the result.
+
+Choose a visual because it makes one part easier to understand: compare old and new behavior, map calls to show execution order, or sketch states to explain a decision. Keep it beside the explanation it supports, reuse labels and example data, and leave it out when it adds no clarity.
+
+Keep evidence and interpretation distinct. Code and tests show what happens; PR discussion, commits, or issues may explain why it changed. Say when a motivation is inferred or unknown. End by pointing reviewers to consequential questions they can answer, not by giving them a verdict.
+
+These practices were informed by Geoffrey Litt's [explain-diff](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524/126e7fe9eecaafadfe1ac8bb183d135812b608f2), Dex Horthy's [show-me](https://github.com/humanlayer/skills/tree/4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329/plugins/show-me/skills/show-me) and Lauren Tan's [how](https://github.com/poteto/how/tree/b1ef42969ea7a2bb50aa26c2480274828a0385e7/skills/how).
