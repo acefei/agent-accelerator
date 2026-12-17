@@ -32,7 +32,7 @@ gh pr create --repo "${repo:?Missing repo}" --base "${base:?Missing base}" \
     --body-file "${body_file:?Missing approved PR body}"
 ```
 
-Verify the returned or reused PR's repository, base, head repository, branch and full head commit against the intended change. Return the PR URL immediately, even if the walkthrough later fails. Stop on a mismatch, declined approval or failed operation. If creation is uncertain, look up the PR before considering a retry. PR approval never covers publication.
+Verify the returned or reused PR's repository, base, head repository, branch and full head commit against the intended change. Return the PR URL immediately, even if the walkthrough later fails. Stop on a mismatch, declined approval or failed operation. If creation is uncertain, look up the PR before considering a retry.
 
 ## Trace the change
 
