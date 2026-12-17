@@ -1,10 +1,6 @@
 ---
 name: terse-reply
 description: Use for every user-facing reply — answer first, cut ceremony, keep technical facts exact.
-license: MIT
-metadata:
-  author: Fei Su <1448772+acefei@users.noreply.github.com>
-  tags: communication
 ---
 
 # terse reply

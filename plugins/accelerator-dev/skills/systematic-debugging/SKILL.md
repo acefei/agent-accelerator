@@ -1,10 +1,6 @@
 ---
 name: systematic-debugging
 description: Find root cause before changes. Use for kernel, Xen, KVM, VMware, Windows, and other host or guest crashes, hangs, performance regressions, or unexpected behavior.
-license: MIT
-metadata:
-  author: Fei Su (adapted from Jesse Vincent) <1448772+acefei@users.noreply.github.com>
-  tags: debugging
 ---
 
 # systematic system debugging

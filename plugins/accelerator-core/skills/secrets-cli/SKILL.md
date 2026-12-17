@@ -1,10 +1,6 @@
 ---
 name: secrets-cli
 description: Use when a token, password, API key, login or `.env` value is needed, on 401/403, or to store, list, search or inject credentials with the local `secrets` CLI.
-license: MIT
-metadata:
-  author: Fei Su <1448772+acefei@users.noreply.github.com>
-  tags: credentials
 ---
 
 # Secrets CLI

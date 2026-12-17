@@ -1,10 +1,6 @@
 ---
 name: topcoder
 description: Use for coding, CLI, UI and product tasks, including writing, fixing, refactoring, optimizing, reviewing code and choosing dependencies.
-license: MIT
-metadata:
-  author: Fei Su <1448772+acefei@users.noreply.github.com>
-  tags: software-engineering
 ---
 
 # topcoder

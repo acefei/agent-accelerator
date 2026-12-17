@@ -1,10 +1,6 @@
 ---
 name: flame-mantra
 description: Use for everyday refactoring, cleanup, simplification, or cutting code size — delete dead code, redundant abstractions, duplicate paths, and unused dependencies without changing behavior.
-license: MIT
-metadata:
-  author: Fei Su <1448772+acefei@users.noreply.github.com>
-  tags: refactoring
 ---
 
 # flame mantra
