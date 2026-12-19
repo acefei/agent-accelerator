@@ -1,6 +1,6 @@
 {
   "name": "accelerator-core",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Core skills: safe SSH, secrets CLI, Herdr routing, terse replies.",
   "author": { "name": "Fei Su" },
   "repository": "https://github.com/acefei/agent-accelerator",
