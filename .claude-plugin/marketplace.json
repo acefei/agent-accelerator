@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Agent Accelerator plugins",
-    "version": "2.0.0"
+    "version": "1.2.2"
   },
   "plugins": [
     {
@@ -17,7 +17,7 @@
       "author": { "name": "Fei Su" },
       "category": "productivity",
       "license": "MIT",
-      "version": "2.0.0"
+      "version": "1.0.2"
     },
     {
       "name": "accelerator-dev",
@@ -26,7 +26,7 @@
       "author": { "name": "Fei Su" },
       "category": "development",
       "license": "MIT",
-      "version": "2.0.0"
+      "version": "1.2.2"
     }
   ]
 }
