@@ -1,6 +1,7 @@
 ---
 name: flame-mantra
-description: Use for everyday refactoring, cleanup, simplification, or cutting code size — delete dead code, redundant abstractions, duplicate paths, and unused dependencies without changing behavior.
+description: Simplify a repository, large PR or feature without changing behavior. Invoke manually for a dedicated cleanup pass.
+disable-model-invocation: true
 ---
 
 # flame mantra
@@ -13,7 +14,7 @@ Delete half the code without breaking anything. **Half is the ambition, not a qu
 
 Work on a branch or worktree. Capture the baseline before editing so you can prove a cut is safe.
 
-- Audit the whole repo unless the user narrows scope; list out-of-scope candidates instead of cutting them.
+- For a PR, target its diff. For a feature, target its implementation. Audit the whole repo only when requested. If scope is unclear, ask before editing. List out-of-scope candidates instead of cutting them.
 - Scale the ceremony to the scope, not the ambition. For one file or module, run the affected checks, save one output diff, and report a short cut list with evidence and blockers instead of the full table.
 - Measure hand-written LOC, files, dependencies, and shipped bundle or binary size. Exclude generated files, lockfiles, and vendored code, and say what you excluded.
 - Before editing, save baseline results to disk: tests, type check, lint, build, and user-visible output (API responses, CLI output, rendered docs). Record pre-existing failures so a later batch is not blamed for them.
