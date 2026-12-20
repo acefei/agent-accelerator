@@ -4,10 +4,10 @@ Developer workflow skills for the **agent-accelerator** marketplace.
 
 | Skill | Use when |
 |-------|----------|
-| `flame-mantra` | Everyday refactoring: deleting dead code, redundant abstractions, and unused dependencies without changing behavior. |
+| `flame-mantra` | Manual only. Run `/accelerator-dev:flame-mantra` with a repository, large PR or feature as the scope. Simplify code without changing behavior. |
 | `gh-review-artifact` | Explaining an existing GitHub PR to reviewers with a walkthrough. |
 | `systematic-debugging` | Finding root cause of host or guest crashes, hangs, and performance regressions. |
-| `topcoder` | Starting an implementation, fix, refactor or optimization. Skip planning, research, explanations and read-only reviews. |
+| `topcoder` | Automatic when starting an implementation, fix, refactor or optimization. Skip planning, research, explanations and read-only reviews. |
 
 ## Install
 

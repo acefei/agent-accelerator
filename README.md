@@ -12,7 +12,7 @@ A [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin marketplace.
 | [`accelerator-core`](plugins/accelerator-core) | Skills for SSH remote work (`safe-ssh-exec`), credential lookup (`secrets-cli`), Herdr routing (`herdr-router`), and terse replies (`terse-reply`). See the [plugin README](plugins/accelerator-core/README.md). |
 | [`accelerator-dev`](plugins/accelerator-dev) | `flame-mantra`, `gh-review-artifact`, `systematic-debugging` and `topcoder`. See the [plugin README](plugins/accelerator-dev/README.md). |
 
-Use `systematic-debugging` for diagnosis and `flame-mantra` for cleanup. `topcoder` applies when implementation starts, not during planning or read-only review. `terse-reply` governs chat style without dropping required evidence.
+Use `systematic-debugging` for diagnosis. `topcoder` applies automatically when coding or refactoring, not during planning or read-only review. For a dedicated cleanup of a repository, large PR or feature, invoke `/accelerator-dev:flame-mantra` manually. `terse-reply` governs chat style without dropping required evidence.
 
 ## Install
 
